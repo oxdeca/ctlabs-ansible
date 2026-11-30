@@ -39,6 +39,7 @@ Downloads the binary from a remote manifest (supports both `tar.gz` archives and
 | `ctlabs_antigravity.defaults.config.settings.file`                     | `~/.gemini/antigravity-cli/settings.json`               | Antigravity CLI global settings file                   |
 | `ctlabs_antigravity.defaults.config.settings.agent_mode`               | `accept-edits`                                          | Startup execution mode (`""`, `accept-edits`, `auto`, `plan`) |
 | `ctlabs_antigravity.defaults.config.settings.enable_terminal_sandbox`  | `false`                                                 | `enableTerminalSandbox` value in `settings.json`       |
+| `ctlabs_antigravity.defaults.config.settings.model`                    | `Gemini 4 Hydrogen (Medium)`                            | Default model label (`agy models`); omitted if `""`    |
 | `ctlabs_antigravity.defaults.config.settings.tool_permission`          | `request-review`                                        | Baseline tool permission policy                        |
 | `ctlabs_antigravity.defaults.config.settings.trusted_workspaces`       | `["/root/ctlabs-ai/agents/*"]`                          | Trusted workspace directories (`/*` globs expanded on host) |
 | `ctlabs_antigravity.defaults.config.settings.permissions`              | `{allow: ["command(*)"], ask: [], deny: []}`            | Global permission rules (`allow`, `ask`, `deny`)       |
@@ -56,6 +57,7 @@ antigravity:
   settings:
     agent_mode: accept-edits
     enable_terminal_sandbox: false
+    model: "Gemini 4 Hydrogen (Medium)"
     tool_permission: request-review
     trusted_workspaces:
       - /root/ctlabs-ai/agents/*

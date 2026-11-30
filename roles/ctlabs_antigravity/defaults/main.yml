@@ -27,6 +27,7 @@ ctlabs_antigravity:
         file                   : ~/.gemini/antigravity-cli/settings.json
         agent_mode             : accept-edits
         enable_terminal_sandbox: false
+        model                  : Gemini 4 Hydrogen (Medium)
         tool_permission        : request-review
         trusted_workspaces:
           - /root/ctlabs-ai/agents/*

@@ -69,6 +69,7 @@ def test_settings_template_disables_sandbox_and_sets_global_permissions(role_dir
     assert data["$schema"] == "https://antigravity.google/schemas/v1/settings.json"
     assert data["agentMode"] == "accept-edits"
     assert data["enableTerminalSandbox"] is False
+    assert data["model"] == "Gemini 4 Hydrogen (Medium)"
     assert data["toolPermission"] == "request-review"
     assert data["trustedWorkspaces"] == [
         "/root/ctlabs-ai/agents/ansible",
@@ -106,6 +107,7 @@ def test_facts_template_defaults_and_overrides(role_dir):
     )
     assert base["settings"]["agent_mode"] == "accept-edits"
     assert base["settings"]["enable_terminal_sandbox"] is False
+    assert base["settings"]["model"] == "Gemini 4 Hydrogen (Medium)"
     assert base["settings"]["trusted_workspaces"] == ["/root/ctlabs-ai/agents/*"]
     assert base["settings"]["permissions"]["allow"] == ["command(*)"]
     assert base["project"]["permissions"]["allow"] == ["read_file(*)", "write_file(*)"]
@@ -117,6 +119,7 @@ def test_facts_template_defaults_and_overrides(role_dir):
             ctlabs_role_facts={
                 "settings": {
                     "agent_mode": "",
+                    "model": "Gemini 4 Neon (High)",
                     "permissions": {"deny": ["command(rm -rf)"]},
                 },
                 "project": {
@@ -127,6 +130,7 @@ def test_facts_template_defaults_and_overrides(role_dir):
     )
     assert override["settings"]["agent_mode"] == ""
     assert override["settings"]["enable_terminal_sandbox"] is False
+    assert override["settings"]["model"] == "Gemini 4 Neon (High)"
     assert override["settings"]["permissions"]["allow"] == ["command(*)"]
     assert override["settings"]["permissions"]["deny"] == ["command(rm -rf)"]
     assert override["project"]["permissions"]["allow"] == ["read_file(*)"]
