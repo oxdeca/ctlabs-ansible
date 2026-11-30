@@ -16,4 +16,7 @@
 {%  if _facts.forward is defined %},
   "forward" : {{ _facts.forward | bool | to_json }}
 {%  endif %}
+{%  if _facts.nat is defined %},
+  "nat" : {{ _facts.nat | to_nice_json(indent=2) | indent(2) }}
+{%  endif %}
 }

@@ -30,3 +30,31 @@
     state      : present
     reload     : true
     sysctl_set : true
+
+# ------------------------------------------------------------------------------
+# NAT / SNAT (MASQUERADE)
+# ------------------------------------------------------------------------------
+- name: ctlabs_frr.tasks.config.nat.pkgs
+  when:
+    - ctg_virtype in ['google', 'kvm', 'vmware']
+    - ctg_os_family == 'debian'
+    - (ctg_facts.ctlabs_frr.nat.masquerade | default(ctlabs_frr.defaults.config.nat.masquerade)) | length > 0
+  apt:
+    name : iptables-persistent
+    state: present
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: ctlabs_frr.tasks.config.nat.masquerade
+  when:
+    - ctg_virtype in ['google', 'kvm', 'vmware']
+    - (ctg_facts.ctlabs_frr.nat.masquerade | default(ctlabs_frr.defaults.config.nat.masquerade)) | length > 0
+  shell: |
+    if ! iptables -t nat -C POSTROUTING {{ '-s ' ~ item.src if item.src is defined else '' }} -o {{ item.out_if }} -j MASQUERADE 2>/dev/null; then
+      iptables -t nat -A POSTROUTING {{ '-s ' ~ item.src if item.src is defined else '' }} -o {{ item.out_if }} -j MASQUERADE
+      echo CHANGED
+    fi
+  register: _nat_masq
+  changed_when: "'CHANGED' in _nat_masq.stdout"
+  loop: "{{ ctg_facts.ctlabs_frr.nat.masquerade | default(ctlabs_frr.defaults.config.nat.masquerade) }}"
+  notify: ctlabs_frr.handlers.iptables.save

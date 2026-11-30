@@ -19,6 +19,8 @@ ctlabs_frr:
     config:
       dir    : /etc/frr
       forward: true
+      nat    :
+        masquerade: []
       daemons:
         template : daemons.j2
         file     : /etc/frr/daemons

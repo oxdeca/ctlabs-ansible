@@ -114,3 +114,18 @@ def test_ip_forwarding_enabled_by_default(role_dir):
     assert sysctl["name"] == "net.ipv4.ip_forward"
     assert sysctl["value"] == "1"
     assert sysctl["state"] == "present"
+
+
+def test_nat_masquerade_defaults_and_task(role_dir):
+    with open(os.path.join(role_dir, "defaults", "main.yml")) as f:
+        defaults = yaml.safe_load(f)
+    assert defaults["ctlabs_frr"]["defaults"]["config"]["nat"]["masquerade"] == []
+
+    with open(os.path.join(role_dir, "tasks", "config.yml")) as f:
+        tasks = yaml.safe_load(f)
+    masq_tasks = [t for t in tasks if t["name"] == "ctlabs_frr.tasks.config.nat.masquerade"]
+    assert len(masq_tasks) == 1
+    task = masq_tasks[0]
+    assert "ctg_virtype in ['google', 'kvm', 'vmware']" in task["when"]
+    assert "MASQUERADE" in task["shell"]
+    assert task["notify"] == "ctlabs_frr.handlers.iptables.save"
