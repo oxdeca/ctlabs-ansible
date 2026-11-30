@@ -13,4 +13,5 @@
     ctg_os: debian12
     ctg_os_family: debian
   roles:
-    - role: "{{ playbook_dir | dirname | dirname }}"
+    - role: ctlabs_antigravity
+

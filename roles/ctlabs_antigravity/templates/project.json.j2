@@ -1,0 +1,18 @@
+{% set _grants = {} %}
+{% if ctlabs_antigravity_project.permissions.allow | default([]) | length > 0 %}
+{%   set _ = _grants.update({'allow': ctlabs_antigravity_project.permissions.allow}) %}
+{% endif %}
+{% if ctlabs_antigravity_project.permissions.ask | default([]) | length > 0 %}
+{%   set _ = _grants.update({'ask': ctlabs_antigravity_project.permissions.ask}) %}
+{% endif %}
+{% if ctlabs_antigravity_project.permissions.deny | default([]) | length > 0 %}
+{%   set _ = _grants.update({'deny': ctlabs_antigravity_project.permissions.deny}) %}
+{% endif %}
+{
+  "id": {{ ctlabs_antigravity_project.id | to_json }},
+  "name": {{ ctlabs_antigravity_project.name | to_json }},
+  "projectResources": {},
+  "permissionGrants": {
+    "permissionGrants": {{ _grants | to_nice_json(indent=2) | indent(4) }}
+  }
+}

@@ -18,3 +18,19 @@
 - name: ctlabs_antigravity.tasks.precheck.platform.set
   set_fact:
     agy_platform: "{{ (ansible_system | lower) }}_{{ 'arm64' if ansible_architecture in ['aarch64', 'arm64'] else 'amd64' }}"
+
+- name: ctlabs_antigravity.tasks.precheck.settings
+  set_fact:
+    ctlabs_antigravity_settings: "{{ ctlabs_antigravity.defaults.config.settings | combine((ctg_facts | default({})).ctlabs_antigravity.settings | default({}), recursive=true) }}"
+
+- name: ctlabs_antigravity.tasks.precheck.settings.assert
+  assert:
+    that:
+      - ctlabs_antigravity_settings.agent_mode in ['', 'accept-edits', 'auto', 'plan']
+      - ctlabs_antigravity_settings.tool_permission in ['request-review', 'proceed-in-sandbox', 'always-proceed', 'strict']
+    fail_msg: "Invalid antigravity settings: agent_mode=[{{ ctlabs_antigravity_settings.agent_mode }}], tool_permission=[{{ ctlabs_antigravity_settings.tool_permission }}]"
+
+- name: ctlabs_antigravity.tasks.precheck.project
+  set_fact:
+    ctlabs_antigravity_project: "{{ ctlabs_antigravity.defaults.config.project | combine((ctg_facts | default({})).ctlabs_antigravity.project | default({}), recursive=true) }}"
+

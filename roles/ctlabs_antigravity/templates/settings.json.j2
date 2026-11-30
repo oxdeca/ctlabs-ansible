@@ -1,3 +1,18 @@
+{% set _perms = {} %}
+{% if ctlabs_antigravity_settings.permissions.allow | default([]) | length > 0 %}
+{%   set _ = _perms.update({'allow': ctlabs_antigravity_settings.permissions.allow}) %}
+{% endif %}
+{% if ctlabs_antigravity_settings.permissions.ask | default([]) | length > 0 %}
+{%   set _ = _perms.update({'ask': ctlabs_antigravity_settings.permissions.ask}) %}
+{% endif %}
+{% if ctlabs_antigravity_settings.permissions.deny | default([]) | length > 0 %}
+{%   set _ = _perms.update({'deny': ctlabs_antigravity_settings.permissions.deny}) %}
+{% endif %}
 {
-  "enableTerminalSandbox": {{ ctlabs_antigravity.defaults.config.settings.enable_terminal_sandbox | lower }}
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": {{ ctlabs_antigravity_settings.agent_mode | to_json }},
+  "enableTerminalSandbox": {{ ctlabs_antigravity_settings.enable_terminal_sandbox | bool | to_json }},
+  "toolPermission": {{ ctlabs_antigravity_settings.tool_permission | to_json }},
+  "trustedWorkspaces": {{ ctlabs_antigravity_trusted_workspaces | default(ctlabs_antigravity_settings.trusted_workspaces) | to_json }}{% if _perms %},
+  "permissions": {{ _perms | to_nice_json(indent=2) | indent(2) }}{% endif %}
 }

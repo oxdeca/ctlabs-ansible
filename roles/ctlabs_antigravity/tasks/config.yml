@@ -31,16 +31,78 @@
     group: "{{ ctlabs_antigravity.defaults.config.group }}"
     mode : '0750'
 
+- name: ctlabs_antigravity.tasks.config.trusted_workspaces.init
+  set_fact:
+    ctlabs_antigravity_trusted_workspaces_globs: >-
+      {{
+        ctlabs_antigravity_settings.trusted_workspaces | default([])
+        | select('match', '.+/\*$')
+        | map('regex_replace', '/\*$', '')
+        | list
+      }}
+    ctlabs_antigravity_trusted_workspaces_literals: >-
+      {{
+        ctlabs_antigravity_settings.trusted_workspaces | default([])
+        | reject('match', '.+/\*$')
+        | list
+      }}
+
+- name: ctlabs_antigravity.tasks.config.trusted_workspaces.stat
+  stat:
+    path: "{{ item }}"
+  loop: "{{ ctlabs_antigravity_trusted_workspaces_globs }}"
+  register: agy_trusted_glob_stats
+
+- name: ctlabs_antigravity.tasks.config.trusted_workspaces.find
+  find:
+    paths    : "{{ item.item }}"
+    file_type: directory
+    recurse  : false
+  loop: "{{ agy_trusted_glob_stats.results | default([]) }}"
+  when: item.stat.exists and item.stat.isdir
+  register: agy_trusted_glob_found
+
+- name: ctlabs_antigravity.tasks.config.trusted_workspaces.resolve
+  set_fact:
+    ctlabs_antigravity_trusted_workspaces: >-
+      {{
+        (
+          ctlabs_antigravity_trusted_workspaces_literals
+          + (
+              agy_trusted_glob_found.results | default([])
+              | selectattr('files', 'defined')
+              | map(attribute='files')
+              | flatten
+              | map(attribute='path')
+              | sort
+              | list
+            )
+        ) | unique | list
+      }}
+
 - name: ctlabs_antigravity.tasks.config.settings.dir
   file:
-    path : "{{ ctlabs_antigravity.defaults.config.settings.dir }}"
+    path : "{{ ctlabs_antigravity_settings['dir'] }}"
     state: directory
     mode : '0755'
 
 - name: ctlabs_antigravity.tasks.config.settings.file
   template:
-    src  : "{{ ctlabs_antigravity.defaults.config.settings.template }}"
-    dest : "{{ ctlabs_antigravity.defaults.config.settings.file     }}"
+    src  : "{{ ctlabs_antigravity_settings.template }}"
+    dest : "{{ ctlabs_antigravity_settings.file     }}"
+    mode : '0644'
+
+- name: ctlabs_antigravity.tasks.config.project.dir
+  file:
+    path : "{{ ctlabs_antigravity_project['dir'] }}"
+    state: directory
+    mode : '0755'
+
+- name: ctlabs_antigravity.tasks.config.project.file
+  template:
+    src  : "{{ ctlabs_antigravity_project.template }}"
+    dest : "{{ ctlabs_antigravity_project.file     }}"
+    mode : '0644'
 
 - name: ctlabs_antigravity.tasks.config.profile.d
   template:

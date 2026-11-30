@@ -22,10 +22,31 @@ ctlabs_antigravity:
       group   : agy
       groups  : [certs]
       settings:
-        dir     : ~/.gemini/antigravity-cli
-        template: settings.json.j2
-        file    : ~/.gemini/antigravity-cli/settings.json
+        dir                    : ~/.gemini/antigravity-cli
+        template               : settings.json.j2
+        file                   : ~/.gemini/antigravity-cli/settings.json
+        agent_mode             : accept-edits
         enable_terminal_sandbox: false
+        tool_permission        : request-review
+        trusted_workspaces:
+          - /root/ctlabs-ai/agents/*
+        permissions:
+          allow:
+            - "command(*)"
+          ask : []
+          deny: []
+      project:
+        dir     : ~/.gemini/config/projects
+        template: project.json.j2
+        file    : ~/.gemini/config/projects/default-cli-project.json
+        id      : default-cli-project
+        name    : CLI Project
+        permissions:
+          allow:
+            - "read_file(*)"
+            - "write_file(*)"
+          ask : []
+          deny: []
       profile:
         template: profile_agy.sh.j2
         file    : /etc/profile.d/agy.sh
@@ -33,7 +54,7 @@ ctlabs_antigravity:
       dir: /etc/ca-ctlabs
       crt: "{{ ansible_nodename }}.crt"
       key: "{{ ansible_nodename }}.prv"
-      ca:  ca-ctlabs.crt
+      ca : ca-ctlabs.crt
   os:
     - debian12
     - kali2025

@@ -1,0 +1,30 @@
+{#
+ # File        : ctlabs-ansible/roles/ctlabs_antigravity/templates/facts.json.j2
+ # Description : ctlabs_antigravity local facts template
+#}
+{% set _defaults = ctlabs_antigravity.defaults.config %}
+{% set _facts    = ctlabs_role_facts | default({}) %}
+{% set _settings = (_defaults.settings | combine(_facts.settings | default({}), recursive=true)) %}
+{% set _project  = (_defaults.project  | combine(_facts.project  | default({}), recursive=true)) %}
+{
+  "settings" : {
+    "agent_mode"              : {{ _settings.agent_mode | to_json }},
+    "enable_terminal_sandbox" : {{ _settings.enable_terminal_sandbox | bool | to_json }},
+    "tool_permission"         : {{ _settings.tool_permission | to_json }},
+    "trusted_workspaces"      : {{ _settings.trusted_workspaces | to_json }},
+    "permissions"             : {
+      "allow" : {{ _settings.permissions.allow | default([]) | to_json }},
+      "ask"   : {{ _settings.permissions.ask   | default([]) | to_json }},
+      "deny"  : {{ _settings.permissions.deny  | default([]) | to_json }}
+    }
+  },
+  "project" : {
+    "id"          : {{ _project.id | to_json }},
+    "name"        : {{ _project.name | to_json }},
+    "permissions" : {
+      "allow" : {{ _project.permissions.allow | default([]) | to_json }},
+      "ask"   : {{ _project.permissions.ask   | default([]) | to_json }},
+      "deny"  : {{ _project.permissions.deny  | default([]) | to_json }}
+    }
+  }
+}
