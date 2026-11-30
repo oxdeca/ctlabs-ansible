@@ -223,6 +223,35 @@ def test_facts_template_rendering_multi_tunnel(role_dir):
     assert data["tunnels"][1]["port"] == 1195
 
 
+def test_mtu_and_mssfix_defaults_and_overrides(role_dir):
+    env = Environment(loader=FileSystemLoader(os.path.join(role_dir, "templates")))
+    for tmpl_name, extra in (("server.conf.j2", {}), ("client.conf.j2", {"remote": "35.200.10.7"})):
+        tmpl = env.get_template(tmpl_name)
+        default_out = tmpl.render({"tunnel": {"server_ip": "10.8.15.1", "client_ip": "10.8.15.2", **extra}})
+        assert "tun-mtu      1380" in default_out
+        assert "mssfix       1320" in default_out
+
+        override_out = tmpl.render({
+            "tunnel": {"server_ip": "10.8.15.1", "client_ip": "10.8.15.2", "tun_mtu": 1400, "mssfix": 1340, **extra}
+        })
+        assert "tun-mtu      1400" in override_out
+        assert "mssfix       1340" in override_out
+
+    facts_tmpl = env.get_template("facts.json.j2")
+    facts_data = json.loads(facts_tmpl.render({
+        "ctlabs_role_facts": {
+            "type": "client",
+            "server_ip": "10.8.15.1",
+            "client_ip": "10.8.15.2",
+            "remote": "35.200.10.7",
+            "tun_mtu": 1400,
+            "mssfix": 1340,
+        }
+    }))
+    assert facts_data["tun_mtu"] == 1400
+    assert facts_data["mssfix"] == 1340
+
+
 def test_ansible_syntax_check(role_dir):
     test_playbook = os.path.join(role_dir, "tests", "test_openvpn.yml")
     repo_root = os.path.abspath(os.path.join(role_dir, "..", ".."))

@@ -38,6 +38,8 @@ ctlabs_openvpn:
       dev                : tun0
       cipher             : AES-256-CBC
       auth               : SHA512
+      tun_mtu            : 1380
+      mssfix             : 1320
       ca_ctlabs:
         certdir: /etc/ca-ctlabs
   os:

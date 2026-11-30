@@ -42,6 +42,8 @@
                   'proto'              : t.proto | default(_cfg.proto),
                   'cipher'             : t.cipher | default(_cfg.cipher),
                   'auth'               : t.auth | default(_cfg.auth),
+                  'tun_mtu'            : t.tun_mtu | default(_cfg.tun_mtu) | int,
+                  'mssfix'             : t.mssfix | default(_cfg.mssfix) | int,
                   'controller_key_name': _ctrl_key,
                   'target_key_name'    : _tgt_key
                 }) -%}

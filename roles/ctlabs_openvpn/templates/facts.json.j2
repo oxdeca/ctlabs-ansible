@@ -33,5 +33,11 @@
 {% if _facts.key_name is defined %},
   "key_name"  : "{{ _facts.key_name }}"
 {% endif %}
+{% if _facts.tun_mtu is defined %},
+  "tun_mtu"   : {{ _facts.tun_mtu | int }}
+{% endif %}
+{% if _facts.mssfix is defined %},
+  "mssfix"    : {{ _facts.mssfix | int }}
+{% endif %}
 }
 {% endif %}

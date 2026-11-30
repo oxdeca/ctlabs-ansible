@@ -3,6 +3,8 @@
 
 dev          {{ _t.dev | default('tun0') }}
 persist-tun 
+tun-mtu      {{ _t.tun_mtu | default(1380) }}
+mssfix       {{ _t.mssfix | default(1320) }}
 
 proto        {{ _t.proto | default('udp') }}
 port         {{ _t.port | default(1194) }}

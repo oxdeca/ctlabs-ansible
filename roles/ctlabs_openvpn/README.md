@@ -36,6 +36,8 @@ The shared static secret is generated once on the **ansible controller** (`deleg
 | `ctlabs_openvpn.defaults.config.dev`          | `tun0`             | Tun device name                                         |
 | `ctlabs_openvpn.defaults.config.cipher`       | `AES-256-CBC`      | Encryption cipher                                       |
 | `ctlabs_openvpn.defaults.config.auth`         | `SHA512`           | Message authentication digest                           |
+| `ctlabs_openvpn.defaults.config.tun_mtu`      | `1380`             | Tunnel interface MTU                                    |
+| `ctlabs_openvpn.defaults.config.mssfix`       | `1320`             | TCP MSS clamp for encapsulated packets                  |
 
 ## Local Facts
 
