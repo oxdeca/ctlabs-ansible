@@ -97,3 +97,20 @@ def test_bgp_single_and_neighbors_deduplicates(role_dir):
     )
     assert out.count("neighbor 10.0.0.2 remote-as 65045") == 1
     assert "  neighbor 10.0.0.3 remote-as 65046" in out
+
+
+def test_ip_forwarding_enabled_by_default(role_dir):
+    with open(os.path.join(role_dir, "defaults", "main.yml")) as f:
+        defaults = yaml.safe_load(f)
+    assert defaults["ctlabs_frr"]["defaults"]["config"]["forward"] is True
+
+    with open(os.path.join(role_dir, "tasks", "config.yml")) as f:
+        tasks = yaml.safe_load(f)
+    sysctl_tasks = [t for t in tasks if "ansible.posix.sysctl" in t]
+    assert len(sysctl_tasks) == 1
+    task = sysctl_tasks[0]
+    assert "ctg_virtype in ['google', 'kvm', 'vmware']" in task["when"]
+    sysctl = task["ansible.posix.sysctl"]
+    assert sysctl["name"] == "net.ipv4.ip_forward"
+    assert sysctl["value"] == "1"
+    assert sysctl["state"] == "present"

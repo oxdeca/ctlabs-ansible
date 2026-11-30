@@ -16,3 +16,17 @@
     src  : "{{ ctlabs_frr.defaults.config.router.template }}"
     dest : "{{ ctlabs_frr.defaults.config.router.file     }}"
   notify: ctlabs_frr.handlers.frr.service.restart
+
+# ------------------------------------------------------------------------------
+# IP forwarding (kernel)
+# ------------------------------------------------------------------------------
+- name: ctlabs_frr.tasks.config.sysctl.forwarding
+  when:
+    - ctg_virtype in ['google', 'kvm', 'vmware']
+    - ctg_facts.ctlabs_frr.forward | default(ctlabs_frr.defaults.config.forward) | bool
+  ansible.posix.sysctl:
+    name       : net.ipv4.ip_forward
+    value      : '1'
+    state      : present
+    reload     : true
+    sysctl_set : true

@@ -13,4 +13,7 @@
 {%  if _facts.router is defined %},
   "router" : {{ _facts.router | to_nice_json(indent=2) | indent(2) }}
 {%  endif %}
+{%  if _facts.forward is defined %},
+  "forward" : {{ _facts.forward | bool | to_json }}
+{%  endif %}
 }

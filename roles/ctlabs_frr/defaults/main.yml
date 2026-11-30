@@ -17,7 +17,8 @@ ctlabs_frr:
       user : frr
       group: frr
     config:
-      dir   : /etc/frr
+      dir    : /etc/frr
+      forward: true
       daemons:
         template : daemons.j2
         file     : /etc/frr/daemons
