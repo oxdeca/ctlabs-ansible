@@ -17,7 +17,6 @@ The shared static secret is generated once on the **ansible controller** (`deleg
 
 - `centos9`, `redhat9`
 - `debian11`, `debian12`
-- `ubuntu22`, `ubuntu24`
 
 ## Configuration
 
@@ -65,14 +64,44 @@ For client nodes, `remote` specifies the remote public or reachable endpoint:
 }
 ```
 
+### Multi-Tunnel Mode
+
+To run multiple tunnel instances on a single host, pass a `tunnels` list (each entry needs a unique `name` and `dev`):
+
+```json
+{
+  "tunnels": [
+    {
+      "name": "data",
+      "type": "server",
+      "server_ip": "10.8.15.1",
+      "client_ip": "10.8.15.2",
+      "dev": "tun0",
+      "port": 1194
+    },
+    {
+      "name": "mgmt",
+      "type": "server",
+      "server_ip": "10.8.16.1",
+      "client_ip": "10.8.16.2",
+      "dev": "tun1",
+      "port": 1195
+    }
+  ]
+}
+```
+
+- Each tunnel renders `/etc/openvpn/<type>/<name>.conf` and manages `openvpn-<type>@<name>.service`.
+- In multi-tunnel mode, `key_name` defaults to `name` (instead of `ovpn`) so each tunnel gets its own `/etc/openvpn/<type>/<key_name>.key` and controller key `/etc/openvpn/<project>_<key_name>.key`.
+
 ## Behavior & Design
 
 - **Static Key Generation & Distribution**:
   - The shared key is generated once on the controller (`openvpn --genkey secret <path>`) under `/etc/openvpn/<project>_<key_name>.key`.
-  - Guarded by `stat`: if the key file already exists, it is reused. This prevents re-generating mismatched keys when endpoints run in separate plays or during partial playbook reruns.
-  - The key is copied to `/etc/openvpn/server/ovpn.key` on server nodes and `/etc/openvpn/client/ovpn.key` on client nodes with mode `0600`.
+  - Guarded by `creates`: if the key file already exists, it is reused. This prevents re-generating mismatched keys when endpoints run in separate plays or during partial playbook reruns.
+  - In single-tunnel mode, the key is copied to `/etc/openvpn/{server,client}/ovpn.key` with mode `0600`. In multi-tunnel mode, it is copied to `/etc/openvpn/<type>/<key_name>.key`.
 - **Services**:
-  - Manages `openvpn-server@server.service` or `openvpn-client@client.service` via systemd.
+  - Manages `openvpn-<type>@<name>.service` via systemd (`openvpn-server@server.service` / `openvpn-client@client.service` in single-tunnel mode).
 
 ## Tests
 

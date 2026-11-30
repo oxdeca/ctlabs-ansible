@@ -5,16 +5,11 @@
 # Description : services
 # ------------------------------------------------------------------------------
 
-- name: ctlabs_openvpn.tasks.service.server.running
-  when: ctg_facts.ctlabs_openvpn.type == "server"
+- name: ctlabs_openvpn.tasks.service.running
+  loop: "{{ ctlabs_openvpn_tunnels }}"
+  loop_control:
+    loop_var: tunnel
   systemd:
-    name    : "{{ ctlabs_openvpn.defaults.service.server.name }}"
-    state   : started
-    enabled : true
-
-- name: ctlabs_openvpn.tasks.service.client.running
-  when: ctg_facts.ctlabs_openvpn.type == "client"
-  systemd:
-    name    : "{{ ctlabs_openvpn.defaults.service.client.name }}"
+    name    : "openvpn-{{ tunnel.type }}@{{ tunnel.name }}.service"
     state   : started
     enabled : true

@@ -3,6 +3,11 @@
  # Description : ctlabs_openvpn local facts template
 #}
 {% set _facts = ctlabs_role_facts | default({}) %}
+{% if _facts.tunnels is defined %}
+{
+  "tunnels" : {{ _facts.tunnels | tojson(indent=2) | indent(2) }}
+}
+{% else %}
 {
   "type"      : "{{ _facts.type | default('server') }}",
   "server_ip" : "{{ _facts.server_ip | default('') }}",
@@ -29,3 +34,4 @@
   "key_name"  : "{{ _facts.key_name }}"
 {% endif %}
 }
+{% endif %}

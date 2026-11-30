@@ -10,15 +10,22 @@ no ipv6 forwarding
 
 {# BGP -#}
 {% if ctg_facts.ctlabs_frr.router.bgp is defined %}
-router bgp {{ ctg_facts.ctlabs_frr.router.bgp.local_asn }}
-  bgp router-id {{ ctg_facts.ctlabs_frr.router.bgp.local_ip }}
-{%   if not (ctg_facts.ctlabs_frr.router.bgp.network_import_check | default(false)) %}
+{%   set _bgp = ctg_facts.ctlabs_frr.router.bgp %}
+{%   set _neighbors = _bgp.neighbors | default([]) %}
+{%   if _bgp.remote_ip is defined and _bgp.remote_asn is defined and _bgp.remote_ip not in (_neighbors | map(attribute='remote_ip') | list) %}
+{%     set _neighbors = [{'remote_ip': _bgp.remote_ip, 'remote_asn': _bgp.remote_asn}] + _neighbors %}
+{%   endif %}
+router bgp {{ _bgp.local_asn }}
+  bgp router-id {{ _bgp.local_ip }}
+{%   if not (_bgp.network_import_check | default(false)) %}
   no bgp network import-check
 {%   endif %}
-  neighbor {{ ctg_facts.ctlabs_frr.router.bgp.remote_ip }} remote-as {{ ctg_facts.ctlabs_frr.router.bgp.remote_asn }}
-{%   if ctg_facts.ctlabs_frr.router.bgp.nets %}
+{%   for n in _neighbors %}
+  neighbor {{ n.remote_ip }} remote-as {{ n.remote_asn }}
+{%   endfor %}
+{%   if _bgp.nets %}
   address-family ipv4 unicast
-{%     for net in ctg_facts.ctlabs_frr.router.bgp.nets %}
+{%     for net in _bgp.nets %}
   network {{ net }}
 {%     endfor %}
  exit-address-family

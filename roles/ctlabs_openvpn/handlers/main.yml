@@ -1,16 +1,14 @@
 ---
 
 # ------------------------------------------------------------------------------
-# File        : ctlabs-ansible/roles/ctlabs_openvpn.handlers.main.yml
+# File        : ctlabs-ansible/roles/ctlabs_openvpn/handlers/main.yml
 # Description : handlers
 # ------------------------------------------------------------------------------
 
-- name: ctlabs_openvpn.handlers.server.service.restart
+- name: ctlabs_openvpn.handlers.service.restart
+  loop: "{{ ctlabs_openvpn_tunnels }}"
+  loop_control:
+    loop_var: tunnel
   service:
-    name  : "{{ ctlabs_openvpn.defaults.service.server.name }}"
-    state : restarted
-
-- name: ctlabs_openvpn.handlers.client.service.restart
-  service:
-    name  : "{{ ctlabs_openvpn.defaults.service.client.name }}"
+    name  : "openvpn-{{ tunnel.type }}@{{ tunnel.name }}.service"
     state : restarted

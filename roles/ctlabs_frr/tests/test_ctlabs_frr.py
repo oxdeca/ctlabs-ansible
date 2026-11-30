@@ -64,3 +64,36 @@ def test_bgp_disables_network_import_check_by_default(role_dir):
 def test_bgp_network_import_check_can_be_enabled(role_dir):
     out = render(role_dir, bgp(nets=["192.168.45.0/24"], network_import_check=True))
     assert "no bgp network import-check" not in out
+
+
+def test_bgp_multiple_neighbors_list(role_dir):
+    out = render(
+        role_dir,
+        {
+            "bgp": {
+                "local_asn": 65045,
+                "local_ip": "192.168.45.10",
+                "neighbors": [
+                    {"remote_ip": "10.8.15.2", "remote_asn": 65001},
+                    {"remote_ip": "10.8.16.2", "remote_asn": 65000},
+                ],
+                "nets": ["192.168.45.0/24"],
+            }
+        },
+    )
+    assert "  neighbor 10.8.15.2 remote-as 65001" in out
+    assert "  neighbor 10.8.16.2 remote-as 65000" in out
+
+
+def test_bgp_single_and_neighbors_deduplicates(role_dir):
+    out = render(
+        role_dir,
+        bgp(
+            neighbors=[
+                {"remote_ip": "10.0.0.2", "remote_asn": 65045},
+                {"remote_ip": "10.0.0.3", "remote_asn": 65046},
+            ]
+        ),
+    )
+    assert out.count("neighbor 10.0.0.2 remote-as 65045") == 1
+    assert "  neighbor 10.0.0.3 remote-as 65046" in out

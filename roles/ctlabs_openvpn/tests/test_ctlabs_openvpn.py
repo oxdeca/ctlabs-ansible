@@ -142,6 +142,87 @@ def test_facts_template_rendering_client(role_dir):
     assert data["key_name"] == "gcp_tunnel"
 
 
+def test_server_template_rendering_multi_tunnel(role_dir):
+    env = Environment(loader=FileSystemLoader(os.path.join(role_dir, "templates")))
+    tmpl = env.get_template("server.conf.j2")
+    ctx = {
+        "tunnel": {
+            "name": "mgmt",
+            "type": "server",
+            "server_ip": "10.8.16.1",
+            "client_ip": "10.8.16.2",
+            "dev": "tun1",
+            "port": 1195,
+            "proto": "udp",
+            "cipher": "AES-256-CBC",
+            "auth": "SHA512",
+            "target_key_name": "mgmt",
+        }
+    }
+    rendered = tmpl.render(ctx)
+    assert "dev          tun1" in rendered
+    assert "port         1195" in rendered
+    assert "ifconfig     10.8.16.1 10.8.16.2" in rendered
+    assert "secret       mgmt.key" in rendered
+
+
+def test_client_template_rendering_multi_tunnel(role_dir):
+    env = Environment(loader=FileSystemLoader(os.path.join(role_dir, "templates")))
+    tmpl = env.get_template("client.conf.j2")
+    ctx = {
+        "tunnel": {
+            "name": "mgmt",
+            "type": "client",
+            "server_ip": "10.8.16.1",
+            "client_ip": "10.8.16.2",
+            "remote": "35.200.10.7",
+            "dev": "tun1",
+            "port": 1195,
+            "proto": "udp",
+            "cipher": "AES-256-CBC",
+            "auth": "SHA512",
+            "target_key_name": "mgmt",
+        }
+    }
+    rendered = tmpl.render(ctx)
+    assert "dev          tun1" in rendered
+    assert "ifconfig     10.8.16.2 10.8.16.1" in rendered
+    assert "remote       35.200.10.7 1195" in rendered
+    assert "secret       mgmt.key" in rendered
+
+
+def test_facts_template_rendering_multi_tunnel(role_dir):
+    env = Environment(loader=FileSystemLoader(os.path.join(role_dir, "templates")))
+    tmpl = env.get_template("facts.json.j2")
+    ctx = {
+        "ctlabs_role_facts": {
+            "tunnels": [
+                {
+                    "name": "data",
+                    "type": "server",
+                    "server_ip": "10.8.15.1",
+                    "client_ip": "10.8.15.2",
+                    "dev": "tun0",
+                    "port": 1194,
+                },
+                {
+                    "name": "mgmt",
+                    "type": "server",
+                    "server_ip": "10.8.16.1",
+                    "client_ip": "10.8.16.2",
+                    "dev": "tun1",
+                    "port": 1195,
+                },
+            ]
+        }
+    }
+    rendered = tmpl.render(ctx)
+    data = json.loads(rendered)
+    assert len(data["tunnels"]) == 2
+    assert data["tunnels"][0]["name"] == "data"
+    assert data["tunnels"][1]["port"] == 1195
+
+
 def test_ansible_syntax_check(role_dir):
     test_playbook = os.path.join(role_dir, "tests", "test_openvpn.yml")
     repo_root = os.path.abspath(os.path.join(role_dir, "..", ".."))
