@@ -1,0 +1,19 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/tasks/package.yml
+# Description : packages
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_dnsmasq.tasks.package.debian.cache.update
+  when: ctg_os_family == 'debian'
+  apt:
+    update_cache: true
+
+- name: ctlabs_dnsmasq.tasks.package.installed
+  package:
+    name  : "{{ item.name }}"
+    state : present
+  loop    : "{{ ctlabs_dnsmasq.defaults.pkgs[ctg_os_family] }}"
+  register: result
+  until   : result is success

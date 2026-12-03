@@ -27,6 +27,12 @@ ___ns1: /etc/ansible/facts.d/ctlabs_bind.fact___
 }
 ```
 
+### Role options
+
+| key           | default                          | effect                                              |
+|---------------|----------------------------------|-----------------------------------------------------|
+| `allow_query` | `["localhost", "192.168.0.0/16"]`| BIND `allow-query { ... };` ACL in `named.conf`     |
+
 ### Zone options
 
 | key                 | default | effect                                                                       |

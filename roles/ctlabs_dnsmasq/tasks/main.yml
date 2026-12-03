@@ -1,0 +1,29 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/tasks/main.yml
+# Description : main task file
+# ------------------------------------------------------------------------------
+
+- import_tasks: precheck.yml
+  tags:
+    - ctlabs_dnsmasq
+    - ctlabs_dnsmasq.precheck
+    - ctlabs_dnsmasq.package
+    - ctlabs_dnsmasq.config
+    - ctlabs_dnsmasq.service
+
+- import_tasks: package.yml
+  tags:
+    - ctlabs_dnsmasq
+    - ctlabs_dnsmasq.package
+
+- import_tasks: config.yml
+  tags:
+    - ctlabs_dnsmasq
+    - ctlabs_dnsmasq.config
+
+- import_tasks: service.yml
+  tags:
+    - ctlabs_dnsmasq
+    - ctlabs_dnsmasq.service

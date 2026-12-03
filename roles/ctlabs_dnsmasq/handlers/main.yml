@@ -1,0 +1,11 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/handlers/main.yml
+# Description : handlers
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_dnsmasq.handlers.service.restart
+  service:
+    name  : "{{ ctlabs_dnsmasq.defaults.service.name }}"
+    state : restarted

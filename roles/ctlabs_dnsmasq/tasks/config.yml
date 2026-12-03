@@ -1,0 +1,23 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/tasks/config.yml
+# Description : configurations
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_dnsmasq.tasks.config.dir.exist
+  file:
+    path  : "{{ ctlabs_dnsmasq.defaults.config.conf_dir }}"
+    state : directory
+    owner : root
+    group : root
+    mode  : '0755'
+
+- name: ctlabs_dnsmasq.tasks.config.ctlabs
+  template:
+    src   : ctlabs.conf.j2
+    dest  : "{{ ctlabs_dnsmasq.defaults.config.file }}"
+    owner : root
+    group : root
+    mode  : '0644'
+  notify: ctlabs_dnsmasq.handlers.service.restart

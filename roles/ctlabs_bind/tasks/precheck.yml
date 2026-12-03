@@ -27,3 +27,11 @@
 - name: ctlabs_bind.tasks.precheck.zones.local_fact
   set_fact:
     ctlabs_bind_zones: "{{ ctg_facts.ctlabs_bind.zones | default(ctlabs_bind_zones) }}"
+
+- name: ctlabs_bind.tasks.precheck.allow_query.var
+  set_fact:
+    ctlabs_bind_allow_query: "{{ ctlabs_bind_allow_query | default(ctlabs_bind.defaults.config.allow_query) }}"
+
+- name: ctlabs_bind.tasks.precheck.allow_query.local_fact
+  set_fact:
+    ctlabs_bind_allow_query: "{{ ctg_facts.ctlabs_bind.allow_query | default(ctlabs_bind_allow_query) }}"

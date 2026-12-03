@@ -1,0 +1,64 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/tasks/precheck.yml
+# Description : prechecks
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_dnsmasq.tasks.precheck
+  block:
+    - name: ctlabs_dnsmasq.tasks.precheck.supported_os
+      assert:
+        that: ctg_os is in ctlabs_dnsmasq.os
+        fail_msg: "OS [{{ ctg_os }}] is not supported!"
+  rescue:
+    - name: ctlabs_dnsmasq.tasks.precheck.skip.unsupported
+      meta: end_host
+
+- name: ctlabs_dnsmasq.tasks.precheck.listen_addresses.var
+  set_fact:
+    ctlabs_dnsmasq_listen_addresses: "{{ ctlabs_dnsmasq_listen_addresses | default(ctlabs_dnsmasq.defaults.config.listen_addresses) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.listen_addresses.local_fact
+  set_fact:
+    ctlabs_dnsmasq_listen_addresses: "{{ ctg_facts.ctlabs_dnsmasq.listen_addresses | default(ctlabs_dnsmasq_listen_addresses) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.bind_interfaces.var
+  set_fact:
+    ctlabs_dnsmasq_bind_interfaces: "{{ ctlabs_dnsmasq_bind_interfaces | default(ctlabs_dnsmasq.defaults.config.bind_interfaces) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.bind_interfaces.local_fact
+  set_fact:
+    ctlabs_dnsmasq_bind_interfaces: "{{ ctg_facts.ctlabs_dnsmasq.bind_interfaces | default(ctlabs_dnsmasq_bind_interfaces) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.no_resolv.var
+  set_fact:
+    ctlabs_dnsmasq_no_resolv: "{{ ctlabs_dnsmasq_no_resolv | default(ctlabs_dnsmasq.defaults.config.no_resolv) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.no_resolv.local_fact
+  set_fact:
+    ctlabs_dnsmasq_no_resolv: "{{ ctg_facts.ctlabs_dnsmasq.no_resolv | default(ctlabs_dnsmasq_no_resolv) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.servers.var
+  set_fact:
+    ctlabs_dnsmasq_servers: "{{ ctlabs_dnsmasq_servers | default(ctlabs_dnsmasq.defaults.config.servers) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.servers.local_fact
+  set_fact:
+    ctlabs_dnsmasq_servers: "{{ ctg_facts.ctlabs_dnsmasq.servers | default(ctlabs_dnsmasq_servers) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.port.var
+  set_fact:
+    ctlabs_dnsmasq_port: "{{ ctlabs_dnsmasq_port | default(ctlabs_dnsmasq.defaults.config.port) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.port.local_fact
+  set_fact:
+    ctlabs_dnsmasq_port: "{{ ctg_facts.ctlabs_dnsmasq.port | default(ctlabs_dnsmasq_port) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.cache_size.var
+  set_fact:
+    ctlabs_dnsmasq_cache_size: "{{ ctlabs_dnsmasq_cache_size | default(ctlabs_dnsmasq.defaults.config.cache_size) }}"
+
+- name: ctlabs_dnsmasq.tasks.precheck.cache_size.local_fact
+  set_fact:
+    ctlabs_dnsmasq_cache_size: "{{ ctg_facts.ctlabs_dnsmasq.cache_size | default(ctlabs_dnsmasq_cache_size) }}"

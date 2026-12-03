@@ -13,7 +13,7 @@ options {
   secroots-file           "{{ ctlabs_bind.defaults.config[ctg_os_family].secroots_file  }}";
   recursing-file          "{{ ctlabs_bind.defaults.config[ctg_os_family].recursing_file }}";
 
-  allow-query             { {{ ctlabs_bind.defaults.config.allow_query | join('; ') }}; };
+  allow-query             { {{ ctlabs_bind_allow_query | default(ctlabs_bind.defaults.config.allow_query) | join('; ') }}; };
   allow-transfer          { none; };
   allow-notify            { {{ ctg_facts.ctlabs_bind.masters | default(['none']) | join('; ') }}; };
 

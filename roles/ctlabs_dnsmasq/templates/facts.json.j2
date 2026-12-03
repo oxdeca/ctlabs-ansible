@@ -1,0 +1,13 @@
+{#
+ # File        : ctlabs-ansible/roles/ctlabs_dnsmasq/templates/facts.json.j2
+ # Description : ctlabs_dnsmasq local facts template
+ #}
+{% set _role = (play_setup | default({}))['dnsmasq'] | default({}) %}
+{% set _f = ctlabs_role_facts | default(_role[inventory_hostname] | default(_role)) %}
+{% set _out = {} %}
+{% for k in ['listen_addresses', 'bind_interfaces', 'no_resolv', 'servers', 'port', 'cache_size'] %}
+{%   if _f[k] is defined %}
+{%     set _ = _out.update({k: _f[k]}) %}
+{%   endif %}
+{% endfor %}
+{{ _out | tojson(indent=2) }}

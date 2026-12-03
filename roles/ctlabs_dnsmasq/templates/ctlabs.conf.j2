@@ -1,0 +1,27 @@
+{# --------------------------------------------------------------------- #}
+{# File: ctlabs-ansible/roles/ctlabs_dnsmasq/templates/ctlabs.conf.j2    #}
+{# --------------------------------------------------------------------- #}
+port={{ ctlabs_dnsmasq_port | default(ctlabs_dnsmasq.defaults.config.port) }}
+cache-size={{ ctlabs_dnsmasq_cache_size | default(ctlabs_dnsmasq.defaults.config.cache_size) }}
+{% if ctlabs_dnsmasq_no_resolv | default(ctlabs_dnsmasq.defaults.config.no_resolv) | bool %}
+no-resolv
+{% endif %}
+{% if ctlabs_dnsmasq_bind_interfaces | default(ctlabs_dnsmasq.defaults.config.bind_interfaces) | bool %}
+bind-interfaces
+{% endif %}
+{% for addr in ctlabs_dnsmasq_listen_addresses | default(ctlabs_dnsmasq.defaults.config.listen_addresses) %}
+listen-address={{ addr }}
+{% endfor %}
+{% for entry in ctlabs_dnsmasq_servers | default(ctlabs_dnsmasq.defaults.config.servers) %}
+{%   if entry is string %}
+server={{ entry }}
+{%   elif entry is mapping and entry.domain is defined %}
+{%     if entry.servers is defined %}
+{%       for srv in entry.servers %}
+server=/{{ entry.domain }}/{{ srv }}
+{%       endfor %}
+{%     elif entry.server is defined %}
+server=/{{ entry.domain }}/{{ entry.server }}
+{%     endif %}
+{%   endif %}
+{% endfor %}

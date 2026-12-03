@@ -1,0 +1,33 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_dnsmasq/defaults/main.yml
+# Description : main defaults file
+# ------------------------------------------------------------------------------
+
+ctlabs_dnsmasq:
+  defaults:
+    pkgs:
+      debian:
+        - name: dnsmasq
+      redhat:
+        - name: dnsmasq
+    service:
+      name: dnsmasq.service
+    config:
+      file             : /etc/dnsmasq.d/ctlabs.conf
+      conf_dir         : /etc/dnsmasq.d
+      port             : 53
+      cache_size       : 1000
+      no_resolv        : true
+      bind_interfaces  : true
+      listen_addresses :
+        - 127.0.0.1
+      servers          : []
+  os:
+    - redhat8
+    - redhat9
+    - centos8
+    - centos9
+    - debian11
+    - debian12
