@@ -31,18 +31,16 @@ zone_ctlabs_internal:
     value : name server need A-records
 
   - name  : ns1
-    type  : A
     value : 192.168.10.11
 
   - name  : ns2
-    type  : A
     value : 192.168.20.11
 
 # -----------------------------------------------------------------------------
 # subdomain ad.ctlabs.internal
 # -----------------------------------------------------------------------------
   - type  : COMMENT
-    value : subdomain ad.ctlabs.internal name server
+    value : subdomain ad.ctlabs.internal
 
   - name  : ad.ctlabs.internal.
     type  : NS
@@ -53,17 +51,29 @@ zone_ctlabs_internal:
     value : dc2.ctlabs.internal.
 
 # -----------------------------------------------------------------------------
+# subdomain gcp.ctlabs.internal
+# -----------------------------------------------------------------------------
+  - type  : COMMENT
+    value : subdomain ad.ctlabs.internal
+
+  - name  : gcp.ctlabs.internal.
+    type  : NS
+    value : gcp-gw.ctlabs.internal.
+
+  - name  : gcp-gw
+    value : 192.168.45.10
+
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 # mail server
 # -----------------------------------------------------------------------------
   - type  : COMMENT
     value : mail server need A-records
 
   - name  : mail1
-    type  : A
     value : 192.168.10.15
 
   - name  : mail2
-    type  : A
     value : 192.168.20.15
 
 # -----------------------------------------------------------------------------
