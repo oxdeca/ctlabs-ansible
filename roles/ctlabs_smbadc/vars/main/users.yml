@@ -18,7 +18,6 @@ domain_users:
     ou        : ou=users
     roles     :
       - netbox_admin
-      - rundeck_admin
 
   - firstname : Andrew
     lastname  : Brown
@@ -32,7 +31,7 @@ domain_users:
     gid       : 5003
     ou        : ou=users
     roles     :
-      - netbox_admin
+      - netbox_user
       - rundeck_admin
 
 domain_services:

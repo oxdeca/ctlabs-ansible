@@ -21,6 +21,12 @@ domain_roles:
       - superuser
       - active
 
+  netbox_user:
+    groups:
+      - netbox
+      - staff
+      - active
+
   rundeck_admin:
     groups:
       - admin
