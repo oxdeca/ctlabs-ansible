@@ -105,12 +105,13 @@ ctlabs_netbox:
         template: local_requirements.txt.j2
         file    : /opt/netbox/local_requirements.txt
         pips:
-          - name : django_auth_ldap
-          - name : netmiko
-          - name : "{{ 'rq==1.14.0' if versions.netbox == '4.0.11' else '#' }}"
-          - name : dulwich
-          - name : netbox-topology-views
-          - name : netbox-plugin-dns
+          - name: django==5.0.10
+          - name: django_auth_ldap
+          - name: netmiko
+          - name: "{{ 'rq==1.14.0' if versions.netbox == '4.0.11' else '#' }}"
+          - name: dulwich
+          - name: netbox-topology-views
+          - name: netbox-plugin-dns
       db:
         name: netbox
         user: netbox
