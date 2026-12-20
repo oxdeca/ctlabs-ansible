@@ -1,0 +1,26 @@
+{#
+ # File        : ctlabs-ansible/roles/ctlabs_ccattler/templates/facts.json.j2
+ # Description : ctlabs_ccattler local facts template
+#}
+{% set _facts = ctlabs_role_facts | default({}) %}
+{
+  "role" : "{{ _facts.role | default('server') }}"
+{% if _facts.node_id is defined %},
+  "node_id" : "{{ _facts.node_id }}"
+{% endif %}
+{% if _facts.advertise_address is defined %},
+  "advertise_address" : "{{ _facts.advertise_address }}"
+{% endif %}
+{% if _facts.cluster_cidr is defined %},
+  "cluster_cidr" : "{{ _facts.cluster_cidr }}"
+{% endif %}
+{% if _facts.vip_cidr is defined %},
+  "vip_cidr" : "{{ _facts.vip_cidr }}"
+{% endif %}
+{% if _facts.storage_backend is defined %},
+  "storage_backend" : "{{ _facts.storage_backend }}"
+{% endif %}
+{% if _facts.storage_dir is defined %},
+  "storage_dir" : "{{ _facts.storage_dir }}"
+{% endif %}
+}

@@ -1,0 +1,76 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/defaults/main.yml
+# Description : main defaults
+# ------------------------------------------------------------------------------
+
+versions:
+  ccattler: 1.121.0-beta
+  cni     : 1.9.1
+  etcd    : 3.5.36
+
+ctlabs_ccattler:
+  defaults:
+    pkgs:
+      debian:
+        - name: curl
+        - name: tar
+        - name: ca-certificates
+        - name: containerd
+        - name: nftables
+        - name: etcd-server
+        - name: etcd-client
+      redhat:
+        - name: dnf-plugins-core
+        - name: tar
+        - name: ca-certificates
+        - name: nftables
+      redhat_repos:
+        - name: docker-ce
+          url : https://download.docker.com/linux/rhel/docker-ce.repo
+      redhat_containerd:
+        - name: containerd.io
+      cca:
+        url   : "https://github.com/boyadzhievb/ccattler/releases/download/v{{ versions.ccattler }}/cca-v{{ versions.ccattler }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}.tar.gz"
+        tmptar: "/tmp/cca-v{{ versions.ccattler }}.tar.gz"
+        tmpdir: /tmp/cca-extract
+        path  : /usr/local/bin/cca
+        mode  : '0755'
+      cni:
+        url   : "https://github.com/containernetworking/plugins/releases/download/v{{ versions.cni }}/cni-plugins-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}-v{{ versions.cni }}.tgz"
+        tmptar: "/tmp/cni-plugins-v{{ versions.cni }}.tgz"
+        dir   : /opt/cni/bin
+      etcd:
+        url   : "https://github.com/etcd-io/etcd/releases/download/v{{ versions.etcd }}/etcd-v{{ versions.etcd }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}.tar.gz"
+        tmptar: "/tmp/etcd-v{{ versions.etcd }}.tar.gz"
+        tmpdir: /tmp/etcd-extract
+        tardir: "/tmp/etcd-extract/etcd-v{{ versions.etcd }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}"
+        dir   : /usr/local/bin
+        mode  : '0755'
+    config:
+      role           : server
+      role_supported : ['server']
+      init_dir       : /tmp/cca-init
+      pki_dir        : /etc/ccattler/pki
+      cluster_ca     : /etc/ccattler/pki/cluster-identity-ca.pem
+      cluster_cidr   : ""
+      vip_cidr       : ""
+      storage_backend: ""
+      storage_dir    : ""
+      api_port       : 9770
+      modules_file   : /etc/modules-load.d/ccattler.conf
+      sysctl_file    : /etc/sysctl.d/99-ccattler.conf
+    service:
+      containerd: containerd
+      server    : cca-server
+      agent     : cca-agent
+  os:
+    - centos9
+    - redhat9
+    - debian12
+    - debian13
+    - ubuntu22
+    - ubuntu24
+  virtype:
+    - kvm

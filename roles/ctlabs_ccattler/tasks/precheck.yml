@@ -1,0 +1,59 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tasks/precheck.yml
+# Description : tasks prechecks
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.tasks.precheck
+  block:
+    - name: ctlabs_ccattler.tasks.precheck.os.supported
+      assert:
+        that    : ctg_os is in ctlabs_ccattler.os
+        fail_msg: "OS [{{ ctg_os }}] is not supported!"
+
+    - name: ctlabs_ccattler.tasks.precheck.virtype.supported
+      assert:
+        that    : ctg_virtype is in ctlabs_ccattler.virtype
+        fail_msg: "Virtualization Type '{{ ctg_virtype }}' not supported!"
+  rescue:
+    - name: ctlabs_ccattler.tasks.precheck.skip.unsupported
+      meta: end_host
+
+- name: ctlabs_ccattler.tasks.precheck.role
+  set_fact:
+    ctlabs_ccattler_role: "{{ ctlabs_ccattler_role | default(ctg_facts.ctlabs_ccattler.role | default(ctlabs_ccattler.defaults.config.role)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.role.supported
+  assert:
+    that    : ctlabs_ccattler_role in ctlabs_ccattler.defaults.config.role_supported
+    fail_msg: "Role [{{ ctlabs_ccattler_role }}] not supported! Valid: {{ ctlabs_ccattler.defaults.config.role_supported | join(', ') }}"
+
+- name: ctlabs_ccattler.tasks.precheck.node_id
+  set_fact:
+    ctlabs_ccattler_node_id: "{{ ctlabs_ccattler_node_id | default(ctg_facts.ctlabs_ccattler.node_id | default(ctg_host)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.advertise_address
+  set_fact:
+    ctlabs_ccattler_advertise_address: "{{ ctlabs_ccattler_advertise_address | default(ctg_facts.ctlabs_ccattler.advertise_address | default(ctg_ipv4)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.cluster_cidr
+  set_fact:
+    ctlabs_ccattler_cluster_cidr: "{{ ctlabs_ccattler_cluster_cidr | default(ctg_facts.ctlabs_ccattler.cluster_cidr | default(ctlabs_ccattler.defaults.config.cluster_cidr)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.vip_cidr
+  set_fact:
+    ctlabs_ccattler_vip_cidr: "{{ ctlabs_ccattler_vip_cidr | default(ctg_facts.ctlabs_ccattler.vip_cidr | default(ctlabs_ccattler.defaults.config.vip_cidr)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.storage_backend
+  set_fact:
+    ctlabs_ccattler_storage_backend: "{{ ctlabs_ccattler_storage_backend | default(ctg_facts.ctlabs_ccattler.storage_backend | default(ctlabs_ccattler.defaults.config.storage_backend)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.storage_dir
+  set_fact:
+    ctlabs_ccattler_storage_dir: "{{ ctlabs_ccattler_storage_dir | default(ctg_facts.ctlabs_ccattler.storage_dir | default(ctlabs_ccattler.defaults.config.storage_dir)) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.storage.valid
+  assert:
+    that    : (ctlabs_ccattler_storage_backend | length > 0) == (ctlabs_ccattler_storage_dir | length > 0)
+    fail_msg: "storage_backend and storage_dir must both be set or both be empty"

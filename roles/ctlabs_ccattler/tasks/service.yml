@@ -1,0 +1,34 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tasks/service.yml
+# Description : service
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.tasks.service.server.started
+  systemd:
+    name         : "{{ ctlabs_ccattler.defaults.service.server }}"
+    enabled      : true
+    state        : started
+    daemon_reload: true
+
+- name: ctlabs_ccattler.tasks.service.agent.started
+  systemd:
+    name         : "{{ ctlabs_ccattler.defaults.service.agent }}"
+    enabled      : true
+    state        : started
+    daemon_reload: true
+
+- name: ctlabs_ccattler.tasks.service.api.ready
+  wait_for:
+    host   : "{{ ctlabs_ccattler_advertise_address }}"
+    port   : "{{ ctlabs_ccattler.defaults.config.api_port }}"
+    timeout: 45
+
+- name: ctlabs_ccattler.tasks.service.status.ready
+  command: "{{ ctlabs_ccattler.defaults.pkgs.cca.path }} status"
+  register: ctlabs_ccattler_status
+  until: ctlabs_ccattler_status.rc == 0
+  retries: 10
+  delay: 5
+  changed_when: false

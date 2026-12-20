@@ -1,0 +1,196 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tasks/package.yml
+# Description : packages
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.tasks.package.debian
+  when: ctg_os_family == 'debian'
+  block:
+    - name: ctlabs_ccattler.tasks.package.debian.update_cache
+      apt:
+        update_cache: true
+
+    - name: ctlabs_ccattler.tasks.package.debian.install
+      apt:
+        name : "{{ item.name }}"
+        state: present
+      loop    : "{{ ctlabs_ccattler.defaults.pkgs.debian }}"
+      register: result
+      until   : result is success
+
+- name: ctlabs_ccattler.tasks.package.redhat
+  when: ctg_os_family == 'redhat'
+  block:
+    - name: ctlabs_ccattler.tasks.package.redhat.install
+      dnf:
+        name : "{{ item.name }}"
+        state: present
+      loop    : "{{ ctlabs_ccattler.defaults.pkgs.redhat }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_ccattler.tasks.package.redhat.repo
+      get_url:
+        url : "{{ item.url }}"
+        dest: "/etc/yum.repos.d/{{ item.name }}.repo"
+        mode: '0644'
+      loop    : "{{ ctlabs_ccattler.defaults.pkgs.redhat_repos }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_ccattler.tasks.package.redhat.containerd
+      dnf:
+        name : "{{ item.name }}"
+        state: present
+      loop    : "{{ ctlabs_ccattler.defaults.pkgs.redhat_containerd }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_ccattler.tasks.package.redhat.etcd.stat
+      stat:
+        path: "{{ ctlabs_ccattler.defaults.pkgs.etcd.dir }}/etcd"
+      register: ctlabs_ccattler_etcd_bin
+
+    - name: ctlabs_ccattler.tasks.package.redhat.etcd.install
+      when: not ctlabs_ccattler_etcd_bin.stat.exists
+      block:
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.download
+          get_url:
+            url : "{{ ctlabs_ccattler.defaults.pkgs.etcd.url }}"
+            dest: "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmptar }}"
+          register: result
+          until   : result is success
+
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.tmpdir
+          file:
+            path : "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmpdir }}"
+            state: directory
+            mode : '0755'
+
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.untar
+          unarchive:
+            src       : "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmptar }}"
+            dest      : "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmpdir }}"
+            remote_src: true
+
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.copy
+          copy:
+            src       : "{{ ctlabs_ccattler.defaults.pkgs.etcd.tardir }}/{{ item }}"
+            dest      : "{{ ctlabs_ccattler.defaults.pkgs.etcd.dir }}/{{ item }}"
+            owner     : root
+            group     : root
+            mode      : "{{ ctlabs_ccattler.defaults.pkgs.etcd.mode }}"
+            remote_src: true
+          loop:
+            - etcd
+            - etcdctl
+
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.restorecon
+          command: "restorecon {{ ctlabs_ccattler.defaults.pkgs.etcd.dir }}/{{ item }}"
+          loop:
+            - etcd
+            - etcdctl
+          when: ansible_selinux.status | default('disabled') == 'enabled'
+          changed_when: false
+
+        - name: ctlabs_ccattler.tasks.package.redhat.etcd.cleanup
+          file:
+            path : "{{ item }}"
+            state: absent
+          loop:
+            - "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmptar }}"
+            - "{{ ctlabs_ccattler.defaults.pkgs.etcd.tmpdir }}"
+
+- name: ctlabs_ccattler.tasks.package.cni.stat
+  stat:
+    path: "{{ ctlabs_ccattler.defaults.pkgs.cni.dir }}/bridge"
+  register: ctlabs_ccattler_cni_bin
+
+- name: ctlabs_ccattler.tasks.package.cni.install
+  when: not ctlabs_ccattler_cni_bin.stat.exists
+  block:
+    - name: ctlabs_ccattler.tasks.package.cni.dir
+      file:
+        path : "{{ ctlabs_ccattler.defaults.pkgs.cni.dir }}"
+        state: directory
+        mode : '0755'
+
+    - name: ctlabs_ccattler.tasks.package.cni.download
+      get_url:
+        url : "{{ ctlabs_ccattler.defaults.pkgs.cni.url }}"
+        dest: "{{ ctlabs_ccattler.defaults.pkgs.cni.tmptar }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_ccattler.tasks.package.cni.untar
+      unarchive:
+        src       : "{{ ctlabs_ccattler.defaults.pkgs.cni.tmptar }}"
+        dest      : "{{ ctlabs_ccattler.defaults.pkgs.cni.dir }}"
+        remote_src: true
+
+    - name: ctlabs_ccattler.tasks.package.cni.cleanup
+      file:
+        path : "{{ ctlabs_ccattler.defaults.pkgs.cni.tmptar }}"
+        state: absent
+
+- name: ctlabs_ccattler.tasks.package.cca.stat
+  stat:
+    path: "{{ ctlabs_ccattler.defaults.pkgs.cca.path }}"
+  register: ctlabs_ccattler_cca_bin
+
+- name: ctlabs_ccattler.tasks.package.cca.version
+  command: "{{ ctlabs_ccattler.defaults.pkgs.cca.path }} version"
+  register: ctlabs_ccattler_cca_version
+  changed_when: false
+  failed_when: false
+  when: ctlabs_ccattler_cca_bin.stat.exists
+
+- name: ctlabs_ccattler.tasks.package.cca.install
+  when: >
+    not ctlabs_ccattler_cca_bin.stat.exists or
+    versions.ccattler not in (ctlabs_ccattler_cca_version.stdout | default(''))
+  block:
+    - name: ctlabs_ccattler.tasks.package.cca.download
+      get_url:
+        url : "{{ ctlabs_ccattler.defaults.pkgs.cca.url }}"
+        dest: "{{ ctlabs_ccattler.defaults.pkgs.cca.tmptar }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_ccattler.tasks.package.cca.tmpdir
+      file:
+        path : "{{ ctlabs_ccattler.defaults.pkgs.cca.tmpdir }}"
+        state: directory
+        mode : '0755'
+
+    - name: ctlabs_ccattler.tasks.package.cca.untar
+      unarchive:
+        src       : "{{ ctlabs_ccattler.defaults.pkgs.cca.tmptar }}"
+        dest      : "{{ ctlabs_ccattler.defaults.pkgs.cca.tmpdir }}"
+        remote_src: true
+
+    - name: ctlabs_ccattler.tasks.package.cca.copy
+      copy:
+        src       : "{{ ctlabs_ccattler.defaults.pkgs.cca.tmpdir }}/cca"
+        dest      : "{{ ctlabs_ccattler.defaults.pkgs.cca.path }}"
+        owner     : root
+        group     : root
+        mode      : "{{ ctlabs_ccattler.defaults.pkgs.cca.mode }}"
+        remote_src: true
+
+    - name: ctlabs_ccattler.tasks.package.cca.restorecon
+      command: "restorecon {{ ctlabs_ccattler.defaults.pkgs.cca.path }}"
+      when: >
+        ctg_os_family == 'redhat' and
+        (ansible_selinux.status | default('disabled')) == 'enabled'
+      changed_when: false
+
+    - name: ctlabs_ccattler.tasks.package.cca.cleanup
+      file:
+        path : "{{ item }}"
+        state: absent
+      loop:
+        - "{{ ctlabs_ccattler.defaults.pkgs.cca.tmptar }}"
+        - "{{ ctlabs_ccattler.defaults.pkgs.cca.tmpdir }}"

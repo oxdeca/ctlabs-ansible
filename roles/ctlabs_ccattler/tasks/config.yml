@@ -1,0 +1,77 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tasks/config.yml
+# Description : configurations
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.tasks.config.containerd.started
+  service:
+    name   : "{{ ctlabs_ccattler.defaults.service.containerd }}"
+    enabled: true
+    state  : started
+
+- name: ctlabs_ccattler.tasks.config.kernel.br_netfilter
+  community.general.modprobe:
+    name : br_netfilter
+    state: present
+  ignore_errors: true
+
+- name: ctlabs_ccattler.tasks.config.kernel.modules_load
+  copy:
+    dest   : "{{ ctlabs_ccattler.defaults.config.modules_file }}"
+    content: "br_netfilter\n"
+    mode   : '0644'
+
+- name: ctlabs_ccattler.tasks.config.sysctl.ip_forward
+  ansible.posix.sysctl:
+    name       : net.ipv4.ip_forward
+    value      : '1'
+    sysctl_set : true
+    sysctl_file: "{{ ctlabs_ccattler.defaults.config.sysctl_file }}"
+    reload     : true
+
+- name: ctlabs_ccattler.tasks.config.sysctl.bridge_nf
+  ansible.posix.sysctl:
+    name       : net.bridge.bridge-nf-call-iptables
+    value      : '1'
+    sysctl_set : true
+    sysctl_file: "{{ ctlabs_ccattler.defaults.config.sysctl_file }}"
+    reload     : true
+  ignore_errors: true
+
+- name: ctlabs_ccattler.tasks.config.pki.stat
+  stat:
+    path: "{{ ctlabs_ccattler.defaults.config.cluster_ca }}"
+  register: ctlabs_ccattler_pki_ca
+
+- name: ctlabs_ccattler.tasks.config.cluster.init
+  when: not ctlabs_ccattler_pki_ca.stat.exists
+  block:
+    - name: ctlabs_ccattler.tasks.config.cluster.init.run
+      command: >-
+        {{ ctlabs_ccattler.defaults.pkgs.cca.path }} init
+        --advertise-address {{ ctlabs_ccattler_advertise_address }}
+        --node-id {{ ctlabs_ccattler_node_id }}
+        {% if ctlabs_ccattler_cluster_cidr | length > 0 %}--cluster-cidr {{ ctlabs_ccattler_cluster_cidr }}{% endif %}
+        {% if ctlabs_ccattler_vip_cidr | length > 0 %}--vip-cidr {{ ctlabs_ccattler_vip_cidr }}{% endif %}
+        {% if ctlabs_ccattler_storage_backend | length > 0 %}--storage-backend {{ ctlabs_ccattler_storage_backend }} --storage-dir {{ ctlabs_ccattler_storage_dir }}{% endif %}
+        -o {{ ctlabs_ccattler.defaults.config.init_dir }}
+      args:
+        creates: "{{ ctlabs_ccattler.defaults.config.init_dir }}/setup.sh"
+
+    - name: ctlabs_ccattler.tasks.config.cluster.setup.run
+      command: "{{ ctlabs_ccattler.defaults.config.init_dir }}/setup.sh"
+      args:
+        creates: "{{ ctlabs_ccattler.defaults.config.cluster_ca }}"
+      register: ctlabs_ccattler_setup_run
+
+    - name: ctlabs_ccattler.tasks.config.cluster.setup.output
+      debug:
+        var: ctlabs_ccattler_setup_run.stdout_lines
+      when: ctlabs_ccattler_setup_run is changed
+
+    - name: ctlabs_ccattler.tasks.config.cluster.init.cleanup
+      file:
+        path : "{{ ctlabs_ccattler.defaults.config.init_dir }}"
+        state: absent

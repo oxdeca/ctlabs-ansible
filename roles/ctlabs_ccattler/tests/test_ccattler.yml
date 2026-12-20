@@ -1,0 +1,20 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tests/test_ccattler.yml
+# Description : test playbook for ctlabs_ccattler (syntax-check target)
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.test.run
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    ctg_os: debian12
+    ctg_os_family: debian
+    ctg_virtype: kvm
+    ctg_host: cca1
+    ctg_ipv4: 192.168.30.50
+    ctg_facts: {}
+  roles:
+    - role: "{{ playbook_dir | dirname | dirname }}"

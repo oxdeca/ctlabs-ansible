@@ -1,0 +1,29 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/tasks/main.yml
+# Description : main ctlabs_ccattler tasks file
+# ------------------------------------------------------------------------------
+
+- import_tasks: precheck.yml
+  tags:
+    - ctlabs_ccattler
+    - ctlabs_ccattler.precheck
+    - ctlabs_ccattler.package
+    - ctlabs_ccattler.config
+    - ctlabs_ccattler.service
+
+- import_tasks: package.yml
+  tags:
+    - ctlabs_ccattler
+    - ctlabs_ccattler.package
+
+- import_tasks: config.yml
+  tags:
+    - ctlabs_ccattler
+    - ctlabs_ccattler.config
+
+- import_tasks: service.yml
+  tags:
+    - ctlabs_ccattler
+    - ctlabs_ccattler.service
