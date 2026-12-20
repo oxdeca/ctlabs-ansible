@@ -23,4 +23,21 @@
 {% if _facts.storage_dir is defined %},
   "storage_dir" : "{{ _facts.storage_dir }}"
 {% endif %}
+{% if _facts.proxy is defined %},
+  "proxy" : {
+    "enabled" : {{ _facts.proxy.enabled | default(false) | lower }}
+{%   if _facts.proxy.port is defined %},
+    "port" : {{ _facts.proxy.port }}
+{%   endif %}
+{%   if _facts.proxy.tls_port is defined %},
+    "tls_port" : {{ _facts.proxy.tls_port }}
+{%   endif %}
+{%   if _facts.proxy.listen is defined %},
+    "listen" : "{{ _facts.proxy.listen }}"
+{%   endif %}
+{%   if _facts.proxy.tls_listen is defined %},
+    "tls_listen" : "{{ _facts.proxy.tls_listen }}"
+{%   endif %}
+  }
+{% endif %}
 }

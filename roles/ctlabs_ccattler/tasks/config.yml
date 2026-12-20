@@ -75,3 +75,12 @@
       file:
         path : "{{ ctlabs_ccattler.defaults.config.init_dir }}"
         state: absent
+
+- name: ctlabs_ccattler.tasks.config.agent.proxy
+  lineinfile:
+    path       : "/etc/systemd/system/{{ ctlabs_ccattler.defaults.service.agent }}.service"
+    insertafter: '^ExecStart=/usr/local/bin/cca agent \\$'
+    regexp     : '^\s*--proxy\b'
+    line       : "  --proxy --proxy-listen {{ ctlabs_ccattler_proxy_listen }}{% if ctlabs_ccattler_proxy_tls_listen | length > 0 %} --proxy-tls-listen {{ ctlabs_ccattler_proxy_tls_listen }}{% endif %} \\"
+    state      : "{{ 'present' if (ctlabs_ccattler_proxy_enabled | bool) else 'absent' }}"
+  notify: ctlabs_ccattler.handlers.agent.systemd.reload

@@ -21,6 +21,7 @@ def test_files_exist(role_dir):
     files = [
         "README.md",
         "defaults/main.yml",
+        "handlers/main.yml",
         "tasks/main.yml",
         "tasks/facts.yml",
         "tasks/precheck.yml",
@@ -76,6 +77,11 @@ def test_facts_template_full_options():
         "vip_cidr": "10.101.0.0/16",
         "storage_backend": "local",
         "storage_dir": "/var/lib/cca/volumes",
+        "proxy": {
+            "enabled": True,
+            "port": 80,
+            "tls_port": 443,
+        },
     }
     rendered = json.loads(tpl.render(ctlabs_role_facts=facts_in))
     assert rendered == facts_in

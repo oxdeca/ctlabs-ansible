@@ -1,0 +1,12 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_ccattler/handlers/main.yml
+# Description : handlers
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_ccattler.handlers.agent.systemd.reload
+  systemd:
+    name         : "{{ ctlabs_ccattler.defaults.service.agent }}"
+    state        : restarted
+    daemon_reload: true

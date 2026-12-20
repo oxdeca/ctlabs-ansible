@@ -37,6 +37,17 @@
   set_fact:
     ctlabs_ccattler_advertise_address: "{{ ctlabs_ccattler_advertise_address | default(ctg_facts.ctlabs_ccattler.advertise_address | default(ctg_ipv4)) }}"
 
+- name: ctlabs_ccattler.tasks.precheck.proxy
+  set_fact:
+    ctlabs_ccattler_proxy_enabled : "{{ ctg_facts.ctlabs_ccattler.proxy.enabled  | default(ctlabs_ccattler.defaults.config.proxy.enabled) }}"
+    ctlabs_ccattler_proxy_port    : "{{ ctg_facts.ctlabs_ccattler.proxy.port     | default(ctlabs_ccattler.defaults.config.proxy.port) }}"
+    ctlabs_ccattler_proxy_tls_port: "{{ ctg_facts.ctlabs_ccattler.proxy.tls_port | default(ctlabs_ccattler.defaults.config.proxy.tls_port) }}"
+
+- name: ctlabs_ccattler.tasks.precheck.proxy.addrs
+  set_fact:
+    ctlabs_ccattler_proxy_listen    : "{{ ctg_facts.ctlabs_ccattler.proxy.listen     | default(ctlabs_ccattler_advertise_address ~ ':' ~ ctlabs_ccattler_proxy_port) }}"
+    ctlabs_ccattler_proxy_tls_listen: "{{ ctg_facts.ctlabs_ccattler.proxy.tls_listen | default(ctlabs_ccattler_advertise_address ~ ':' ~ ctlabs_ccattler_proxy_tls_port) }}"
+
 - name: ctlabs_ccattler.tasks.precheck.cluster_cidr
   set_fact:
     ctlabs_ccattler_cluster_cidr: "{{ ctlabs_ccattler_cluster_cidr | default(ctg_facts.ctlabs_ccattler.cluster_cidr | default(ctlabs_ccattler.defaults.config.cluster_cidr)) }}"

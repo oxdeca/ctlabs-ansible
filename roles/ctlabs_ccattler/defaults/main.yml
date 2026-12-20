@@ -58,6 +58,12 @@ ctlabs_ccattler:
       vip_cidr       : ""
       storage_backend: ""
       storage_dir    : ""
+      proxy:
+        enabled   : false
+        port      : 80
+        tls_port  : 443
+        listen    : ""
+        tls_listen: ""
       api_port       : 9770
       modules_file   : /etc/modules-load.d/ccattler.conf
       sysctl_file    : /etc/sysctl.d/99-ccattler.conf
