@@ -15,7 +15,7 @@ Sets up a single-node [CCattler](https://ccattler.org) cluster (`etcd`, `cca-ser
 
 ## Prechecks
 
-- OS: `debian12`, `debian13`, `ubuntu22`, `ubuntu24`, `centos9`, `redhat9`
+- OS: `debian12`, `debian13`, `centos9`, `redhat9`
 - Virt: `kvm`
 
 ## Local Facts
