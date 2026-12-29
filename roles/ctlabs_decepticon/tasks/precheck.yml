@@ -1,0 +1,57 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/tasks/precheck.yml
+# Description : tasks prechecks
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_decepticon.tasks.precheck
+  block:
+    - name: ctlabs_decepticon.tasks.precheck.os.supported
+      assert:
+        that    : ctg_os is in ctlabs_decepticon.os
+        fail_msg: "OS [{{ ctg_os }}] is not supported!"
+
+    - name: ctlabs_decepticon.tasks.precheck.virtype.supported
+      assert:
+        that    : ctg_virtype is in ctlabs_decepticon.virtype
+        fail_msg: "Virtualization Type '{{ ctg_virtype }}' not supported!"
+  rescue:
+    - name: ctlabs_decepticon.tasks.precheck.skip.unsupported
+      meta: end_host
+
+- name: ctlabs_decepticon.tasks.precheck.home
+  set_fact:
+    ctlabs_decepticon_home: "{{ ctlabs_decepticon_home | default((ctg_facts | default({})).ctlabs_decepticon.home | default(ctlabs_decepticon.defaults.config.home)) }}"
+
+- name: ctlabs_decepticon.tasks.precheck.runtime
+  set_fact:
+    ctlabs_decepticon_runtime: "{{ ctlabs_decepticon_runtime | default((ctg_facts | default({})).ctlabs_decepticon.runtime | default(ctlabs_decepticon.defaults.config.runtime)) }}"
+
+- name: ctlabs_decepticon.tasks.precheck.runtime.supported
+  assert:
+    that    : ctlabs_decepticon_runtime in ctlabs_decepticon.defaults.config.runtime_supported
+    fail_msg: "Container runtime [{{ ctlabs_decepticon_runtime }}] not supported! Valid: {{ ctlabs_decepticon.defaults.config.runtime_supported | join(', ') }}"
+
+- name: ctlabs_decepticon.tasks.precheck.channel
+  set_fact:
+    ctlabs_decepticon_channel: "{{ ctlabs_decepticon_channel | default((ctg_facts | default({})).ctlabs_decepticon.channel | default(ctlabs_decepticon.defaults.config.channel)) }}"
+
+- name: ctlabs_decepticon.tasks.precheck.channel.supported
+  assert:
+    that    : ctlabs_decepticon_channel in ctlabs_decepticon.defaults.config.channel_supported
+    fail_msg: "Channel [{{ ctlabs_decepticon_channel }}] not supported! Valid: {{ ctlabs_decepticon.defaults.config.channel_supported | join(', ') }}"
+
+- name: ctlabs_decepticon.tasks.precheck.pull
+  set_fact:
+    ctlabs_decepticon_pull_images  : "{{ ctlabs_decepticon_pull_images   | default((ctg_facts | default({})).ctlabs_decepticon.pull_images   | default(ctlabs_decepticon.defaults.config.pull_images)) | bool }}"
+    ctlabs_decepticon_pull_profiles: "{{ ctlabs_decepticon_pull_profiles | default((ctg_facts | default({})).ctlabs_decepticon.pull_profiles | default(ctlabs_decepticon.defaults.config.pull_profiles)) }}"
+
+- name: ctlabs_decepticon.tasks.precheck.env
+  set_fact:
+    ctlabs_decepticon_env: >-
+      {{
+        ctlabs_decepticon.defaults.config.env
+        | combine((ctg_facts | default({})).ctlabs_decepticon.env | default({}))
+        | combine(ctlabs_decepticon_env | default({}))
+      }}

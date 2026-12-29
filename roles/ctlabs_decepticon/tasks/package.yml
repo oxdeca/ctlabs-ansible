@@ -1,0 +1,118 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/tasks/package.yml
+# Description : packages
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_decepticon.tasks.package.debian.update_cache
+  when: ctg_os_family == 'debian'
+  apt:
+    update_cache: true
+
+- name: ctlabs_decepticon.tasks.package.pkgs.installed
+  when: item.when is not defined or (item.when | bool)
+  package:
+    name : "{{ item.name }}"
+    state: present
+  loop    : "{{ ctlabs_decepticon.defaults.pkgs[ctg_os_family] }}"
+  register: result
+  until   : result is success
+
+- name: ctlabs_decepticon.tasks.package.compose.stat
+  when: ctlabs_decepticon_runtime == 'podman'
+  stat:
+    path: "{{ ctlabs_decepticon.defaults.pkgs.compose.path }}"
+  register: ctlabs_decepticon_compose_bin
+
+- name: ctlabs_decepticon.tasks.package.compose.version
+  when: >
+    ctlabs_decepticon_runtime == 'podman' and
+    (ctlabs_decepticon_compose_bin.stat.exists | default(false))
+  command: "{{ ctlabs_decepticon.defaults.pkgs.compose.path }} version --short"
+  register: ctlabs_decepticon_compose_version
+  changed_when: false
+  failed_when: false
+
+- name: ctlabs_decepticon.tasks.package.compose.install
+  when: >
+    ctlabs_decepticon_runtime == 'podman' and
+    (
+      not (ctlabs_decepticon_compose_bin.stat.exists | default(false)) or
+      versions.compose not in (ctlabs_decepticon_compose_version.stdout | default(''))
+    )
+  block:
+    - name: ctlabs_decepticon.tasks.package.compose.checksum
+      uri:
+        url           : "{{ ctlabs_decepticon.defaults.pkgs.compose.checksum_url }}"
+        return_content: true
+      register: ctlabs_decepticon_compose_sha
+
+    - name: ctlabs_decepticon.tasks.package.compose.download
+      get_url:
+        url     : "{{ ctlabs_decepticon.defaults.pkgs.compose.url }}"
+        dest    : "{{ ctlabs_decepticon.defaults.pkgs.compose.path }}"
+        checksum: "sha256:{{ (ctlabs_decepticon_compose_sha.content | trim).split()[0] }}"
+        owner   : root
+        group   : root
+        mode    : "{{ ctlabs_decepticon.defaults.pkgs.compose.mode }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_decepticon.tasks.package.compose.restorecon
+      command: "restorecon {{ ctlabs_decepticon.defaults.pkgs.compose.path }}"
+      when: >
+        ctg_os_family == 'redhat' and
+        (ansible_selinux.status | default('disabled')) == 'enabled'
+      changed_when: false
+
+- name: ctlabs_decepticon.tasks.package.decepticon.stat
+  stat:
+    path: "{{ ctlabs_decepticon.defaults.pkgs.decepticon.path }}"
+  register: ctlabs_decepticon_bin
+
+- name: ctlabs_decepticon.tasks.package.decepticon.version
+  command: "{{ ctlabs_decepticon.defaults.pkgs.decepticon.path }} --version"
+  register: ctlabs_decepticon_version
+  changed_when: false
+  failed_when: false
+  when: ctlabs_decepticon_bin.stat.exists
+
+- name: ctlabs_decepticon.tasks.package.decepticon.install
+  when: >
+    not ctlabs_decepticon_bin.stat.exists or
+    versions.decepticon not in (ctlabs_decepticon_version.stdout | default(''))
+  block:
+    - name: ctlabs_decepticon.tasks.package.decepticon.checksums
+      uri:
+        url           : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.checksums_url }}"
+        return_content: true
+      register: ctlabs_decepticon_checksums
+
+    - name: ctlabs_decepticon.tasks.package.decepticon.checksum.parse
+      set_fact:
+        ctlabs_decepticon_checksum_map: >-
+          {{
+            ctlabs_decepticon_checksum_map | default({})
+            | combine({ (item.split()[1]): (item.split()[0]) })
+          }}
+      loop: "{{ ctlabs_decepticon_checksums.content.splitlines() | map('trim') | select | list }}"
+      when: item.split() | length >= 2
+
+    - name: ctlabs_decepticon.tasks.package.decepticon.download
+      get_url:
+        url     : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.url }}"
+        dest    : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.path }}"
+        checksum: "sha256:{{ ctlabs_decepticon_checksum_map[ctlabs_decepticon.defaults.pkgs.decepticon.binary_name] }}"
+        owner   : root
+        group   : root
+        mode    : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.mode }}"
+      register: result
+      until   : result is success
+
+    - name: ctlabs_decepticon.tasks.package.decepticon.restorecon
+      command: "restorecon {{ ctlabs_decepticon.defaults.pkgs.decepticon.path }}"
+      when: >
+        ctg_os_family == 'redhat' and
+        (ansible_selinux.status | default('disabled')) == 'enabled'
+      changed_when: false

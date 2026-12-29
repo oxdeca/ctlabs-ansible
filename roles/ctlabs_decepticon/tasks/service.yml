@@ -1,0 +1,68 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/tasks/service.yml
+# Description : service
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_decepticon.tasks.service.podman.socket
+  when: ctlabs_decepticon_runtime == 'podman'
+  systemd:
+    name   : "{{ ctlabs_decepticon.defaults.service.podman_socket }}"
+    enabled: true
+    masked : false
+    state  : started
+
+- name: ctlabs_decepticon.tasks.service.pull
+  when: ctlabs_decepticon_pull_images | bool
+  block:
+    - name: ctlabs_decepticon.tasks.service.pull.podman_compose.check
+      when: ctlabs_decepticon_runtime == 'podman'
+      command: podman compose --help
+      register: ctlabs_decepticon_podman_compose_check
+      changed_when: false
+      failed_when: false
+
+    - name: ctlabs_decepticon.tasks.service.pull.cmd.set
+      set_fact:
+        ctlabs_decepticon_compose_cmd: >-
+          {{
+            'podman compose'
+            if (ctlabs_decepticon_runtime == 'podman' and (ctlabs_decepticon_podman_compose_check.rc | default(1)) == 0)
+            else ('podman-compose' if ctlabs_decepticon_runtime == 'podman' else ctlabs_decepticon_runtime ~ ' compose')
+          }}
+
+    - name: ctlabs_decepticon.tasks.service.pull.env.stat
+      stat:
+        path: "{{ ctlabs_decepticon_home }}/.env"
+      register: ctlabs_decepticon_pull_env_stat
+
+    - name: ctlabs_decepticon.tasks.service.pull.run
+      block:
+        - name: ctlabs_decepticon.tasks.service.pull.env.temp
+          when: not ctlabs_decepticon_pull_env_stat.stat.exists
+          file:
+            path : "{{ ctlabs_decepticon_home }}/.env"
+            state: touch
+            mode : '0600'
+          changed_when: false
+
+        - name: ctlabs_decepticon.tasks.service.pull.images
+          command:
+            cmd  : >-
+              {{ ctlabs_decepticon_compose_cmd }}
+              {% for p in ctlabs_decepticon_pull_profiles %} --profile {{ p }}{% endfor %}
+              pull
+            chdir: "{{ ctlabs_decepticon_home }}"
+          environment:
+            DECEPTICON_VERSION          : "{{ versions.decepticon }}"
+            DECEPTICON_HOME             : "{{ ctlabs_decepticon_home }}"
+            DECEPTICON_CONTAINER_RUNTIME: "{{ ctlabs_decepticon_runtime }}"
+          changed_when: true
+      always:
+        - name: ctlabs_decepticon.tasks.service.pull.env.cleanup
+          when: not ctlabs_decepticon_pull_env_stat.stat.exists
+          file:
+            path : "{{ ctlabs_decepticon_home }}/.env"
+            state: absent
+          changed_when: false

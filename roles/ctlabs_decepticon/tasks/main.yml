@@ -1,0 +1,29 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/tasks/main.yml
+# Description : main ctlabs_decepticon tasks file
+# ------------------------------------------------------------------------------
+
+- import_tasks: precheck.yml
+  tags:
+    - ctlabs_decepticon
+    - ctlabs_decepticon.precheck
+    - ctlabs_decepticon.package
+    - ctlabs_decepticon.config
+    - ctlabs_decepticon.service
+
+- import_tasks: package.yml
+  tags:
+    - ctlabs_decepticon
+    - ctlabs_decepticon.package
+
+- import_tasks: config.yml
+  tags:
+    - ctlabs_decepticon
+    - ctlabs_decepticon.config
+
+- import_tasks: service.yml
+  tags:
+    - ctlabs_decepticon
+    - ctlabs_decepticon.service

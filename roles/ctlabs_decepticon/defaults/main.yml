@@ -1,0 +1,91 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/defaults/main.yml
+# Description : main defaults
+# ------------------------------------------------------------------------------
+
+versions:
+  decepticon: 2.2.2
+  compose   : 5.8.1
+
+ctlabs_decepticon:
+  defaults:
+    pkgs:
+      debian:
+        - name: curl
+        - name: ca-certificates
+        - name: podman
+        - name: uidmap
+        - name: slirp4netns
+        - name: podman-compose
+          when: "{{ ctg_os != 'ubuntu22' }}"
+      redhat:
+        - name: curl
+        - name: ca-certificates
+        - name: podman
+      compose:
+        arch        : "{{ 'aarch64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'x86_64' }}"
+        url         : "https://github.com/docker/compose/releases/download/v{{ versions.compose }}/docker-compose-linux-{{ 'aarch64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'x86_64' }}"
+        checksum_url: "https://github.com/docker/compose/releases/download/v{{ versions.compose }}/docker-compose-linux-{{ 'aarch64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'x86_64' }}.sha256"
+        path        : /usr/local/bin/docker-compose
+        mode        : '0755'
+      decepticon:
+        repo                : BitterSecurity/Decepticon
+        release_base        : "https://github.com/BitterSecurity/Decepticon/releases/download/v{{ versions.decepticon }}"
+        raw_base            : "https://raw.githubusercontent.com/BitterSecurity/Decepticon/v{{ versions.decepticon }}"
+        arch                : "{{ 'arm64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'amd64' }}"
+        binary_name         : "decepticon-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'amd64' }}"
+        url                 : "https://github.com/BitterSecurity/Decepticon/releases/download/v{{ versions.decepticon }}/decepticon-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) in ['aarch64', 'arm64'] else 'amd64' }}"
+        checksums_url       : "https://github.com/BitterSecurity/Decepticon/releases/download/v{{ versions.decepticon }}/checksums.txt"
+        config_checksums_url: "https://github.com/BitterSecurity/Decepticon/releases/download/v{{ versions.decepticon }}/config-checksums.txt"
+        path                : /usr/local/bin/decepticon
+        mode                : '0755'
+    config:
+      home             : /opt/decepticon
+      channel          : latest
+      channel_supported: ['latest', 'stable']
+      runtime          : podman
+      runtime_supported: ['podman', 'docker', 'nerdctl']
+      pull_images      : false
+      pull_profiles    : ['cli']
+      env              : {}
+      env_template     : env.j2
+      profile:
+        template: profile_decepticon.sh.j2
+        file    : /etc/profile.d/decepticon.sh
+      registries:
+        dir               : /etc/containers/registries.conf.d
+        template          : registries.conf.j2
+        file              : /etc/containers/registries.conf.d/99-decepticon.conf
+        unqualified_search: ['docker.io']
+        short_name_mode   : permissive
+      verified_files:
+        - path: docker-compose.yml
+          mode: '0644'
+        - path: .env.example
+          mode: '0644'
+        - path: config/litellm.yaml
+          mode: '0644'
+      postgres_init_files:
+        - path: containers/postgres-init/01-create-web-db.sql
+          mode: '0644'
+        - path: containers/postgres-init/02-bloodhound-db.sh
+          mode: '0755'
+    service:
+      podman_socket: podman.socket
+  os:
+    - debian12
+    - debian13
+    - ubuntu22
+    - ubuntu24
+    - kali2025
+    - kali2026
+    - parrot6
+    - parrot7
+    - centos9
+    - redhat9
+  virtype:
+    - kvm
+    - vmware
+    - google

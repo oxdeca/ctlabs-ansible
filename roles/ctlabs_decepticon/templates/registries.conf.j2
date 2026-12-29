@@ -1,0 +1,7 @@
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/templates/registries.conf.j2
+# Description : Podman unqualified registry search for Decepticon stack images
+# ------------------------------------------------------------------------------
+
+unqualified-search-registries = {{ ctlabs_decepticon.defaults.config.registries.unqualified_search | tojson }}
+short-name-mode = "{{ ctlabs_decepticon.defaults.config.registries.short_name_mode }}"

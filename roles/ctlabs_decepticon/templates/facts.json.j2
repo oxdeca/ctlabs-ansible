@@ -1,0 +1,23 @@
+{#
+ # File        : ctlabs-ansible/roles/ctlabs_decepticon/templates/facts.json.j2
+ # Description : ctlabs_decepticon local facts template
+#}
+{% set _facts = ctlabs_role_facts | default({}) %}
+{
+  "runtime" : {{ _facts.runtime | default('podman') | tojson }}
+{% if _facts.home is defined %},
+  "home" : {{ _facts.home | tojson }}
+{% endif %}
+{% if _facts.channel is defined %},
+  "channel" : {{ _facts.channel | tojson }}
+{% endif %}
+{% if _facts.pull_images is defined %},
+  "pull_images" : {{ (_facts.pull_images | lower in ['true', '1', 'yes']) | tojson if _facts.pull_images is string else (_facts.pull_images | tojson) }}
+{% endif %}
+{% if _facts.pull_profiles is defined %},
+  "pull_profiles" : {{ _facts.pull_profiles | tojson }}
+{% endif %}
+{% if _facts.env is defined %},
+  "env" : {{ _facts.env | tojson }}
+{% endif %}
+}

@@ -1,0 +1,104 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/tasks/config.yml
+# Description : configurations
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_decepticon.tasks.config.dirs
+  file:
+    path : "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode : '0755'
+  loop:
+    - "{{ ctlabs_decepticon_home }}"
+    - "{{ ctlabs_decepticon_home }}/config"
+    - "{{ ctlabs_decepticon_home }}/workspace"
+    - "{{ ctlabs_decepticon_home }}/containers/postgres-init"
+
+- name: ctlabs_decepticon.tasks.config.checksums.fetch
+  uri:
+    url           : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.config_checksums_url }}"
+    return_content: true
+  register: ctlabs_decepticon_config_checksums
+
+- name: ctlabs_decepticon.tasks.config.checksums.parse
+  set_fact:
+    ctlabs_decepticon_config_sha256: >-
+      {{
+        ctlabs_decepticon_config_sha256 | default({})
+        | combine({ (item.split()[1]): (item.split()[0]) })
+      }}
+  loop: "{{ ctlabs_decepticon_config_checksums.content.splitlines() | map('trim') | select | list }}"
+  when: item.split() | length >= 2
+
+- name: ctlabs_decepticon.tasks.config.files.download
+  get_url:
+    url     : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.raw_base }}/{{ item.path }}"
+    dest    : "{{ ctlabs_decepticon_home }}/{{ item.path }}"
+    checksum: "sha256:{{ ctlabs_decepticon_config_sha256[item.path] }}"
+    owner   : root
+    group   : root
+    mode    : "{{ item.mode }}"
+  loop    : "{{ ctlabs_decepticon.defaults.config.verified_files }}"
+  register: result
+  until   : result is success
+
+- name: ctlabs_decepticon.tasks.config.postgres_init.download
+  get_url:
+    url  : "{{ ctlabs_decepticon.defaults.pkgs.decepticon.raw_base }}/{{ item.path }}"
+    dest : "{{ ctlabs_decepticon_home }}/{{ item.path }}"
+    owner: root
+    group: root
+    mode : "{{ item.mode }}"
+  loop    : "{{ ctlabs_decepticon.defaults.config.postgres_init_files }}"
+  register: result
+  until   : result is success
+
+- name: ctlabs_decepticon.tasks.config.version.marker
+  copy:
+    content: "{{ versions.decepticon }}\n"
+    dest   : "{{ ctlabs_decepticon_home }}/.version"
+    owner  : root
+    group  : root
+    mode   : '0644'
+
+- name: ctlabs_decepticon.tasks.config.registries
+  when: ctlabs_decepticon_runtime == 'podman'
+  block:
+    - name: ctlabs_decepticon.tasks.config.registries.dir
+      file:
+        path : "{{ ctlabs_decepticon.defaults.config.registries.dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode : '0755'
+
+    - name: ctlabs_decepticon.tasks.config.registries.file
+      template:
+        src  : "{{ ctlabs_decepticon.defaults.config.registries.template }}"
+        dest : "{{ ctlabs_decepticon.defaults.config.registries.file }}"
+        owner: root
+        group: root
+        mode : '0644'
+      notify: ctlabs_decepticon.handlers.podman.socket.restart
+
+- name: ctlabs_decepticon.tasks.config.profile.d
+  template:
+    src  : "{{ ctlabs_decepticon.defaults.config.profile.template }}"
+    dest : "{{ ctlabs_decepticon.defaults.config.profile.file }}"
+    owner: root
+    group: root
+    mode : '0644'
+
+- name: ctlabs_decepticon.tasks.config.env.render
+  when: ctlabs_decepticon_env | length > 0
+  no_log: true
+  template:
+    src  : "{{ ctlabs_decepticon.defaults.config.env_template }}"
+    dest : "{{ ctlabs_decepticon_home }}/.env"
+    owner: root
+    group: root
+    mode : '0600'

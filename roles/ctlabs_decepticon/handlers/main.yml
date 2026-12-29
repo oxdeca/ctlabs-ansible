@@ -1,0 +1,12 @@
+---
+
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/handlers/main.yml
+# Description : handlers
+# ------------------------------------------------------------------------------
+
+- name: ctlabs_decepticon.handlers.podman.socket.restart
+  systemd:
+    name         : "{{ ctlabs_decepticon.defaults.service.podman_socket }}"
+    state        : restarted
+    daemon_reload: true

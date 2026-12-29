@@ -1,0 +1,13 @@
+# ------------------------------------------------------------------------------
+# File        : ctlabs-ansible/roles/ctlabs_decepticon/templates/profile_decepticon.sh.j2
+# Description : /etc/profile.d/decepticon.sh environment setup
+# ------------------------------------------------------------------------------
+
+export DECEPTICON_HOME="{{ ctlabs_decepticon_home }}"
+export DECEPTICON_CONTAINER_RUNTIME="{{ ctlabs_decepticon_runtime }}"
+export DECEPTICON_CHANNEL="{{ ctlabs_decepticon_channel }}"
+
+case ":$PATH:" in
+  *:{{ ctlabs_decepticon.defaults.pkgs.decepticon.path | dirname }}:*) ;;
+  *) export PATH="$PATH:{{ ctlabs_decepticon.defaults.pkgs.decepticon.path | dirname }}" ;;
+esac
