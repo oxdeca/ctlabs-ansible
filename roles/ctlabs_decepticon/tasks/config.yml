@@ -85,6 +85,30 @@
         mode : '0644'
       notify: ctlabs_decepticon.handlers.podman.socket.restart
 
+    - name: ctlabs_decepticon.tasks.config.podman.nodocker
+      copy:
+        content: ""
+        dest   : "{{ ctlabs_decepticon.defaults.config.nodocker_file }}"
+        owner  : root
+        group  : root
+        mode   : '0644'
+        force  : false
+
+    - name: ctlabs_decepticon.tasks.config.podman.docker_shim
+      template:
+        src  : "{{ ctlabs_decepticon.defaults.config.docker_shim.template }}"
+        dest : "{{ ctlabs_decepticon.defaults.config.docker_shim.file }}"
+        owner: root
+        group: root
+        mode : "{{ ctlabs_decepticon.defaults.config.docker_shim.mode }}"
+
+    - name: ctlabs_decepticon.tasks.config.podman.docker_shim.restorecon
+      command: "restorecon {{ ctlabs_decepticon.defaults.config.docker_shim.file }}"
+      when: >
+        ctg_os_family == 'redhat' and
+        (ansible_selinux.status | default('disabled')) == 'enabled'
+      changed_when: false
+
 - name: ctlabs_decepticon.tasks.config.profile.d
   template:
     src  : "{{ ctlabs_decepticon.defaults.config.profile.template }}"

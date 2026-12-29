@@ -3,11 +3,31 @@
 # Description : /etc/profile.d/decepticon.sh environment setup
 # ------------------------------------------------------------------------------
 
+export COLORTERM=truecolor
+
+case "${TERM:-}" in
+  linux|vt100|dumb|"")
+    case "$(tty 2>/dev/null)" in
+      /dev/pts/*) export TERM=xterm-256color ;;
+    esac
+    ;;
+esac
+
 export DECEPTICON_HOME="{{ ctlabs_decepticon_home }}"
-export DECEPTICON_CONTAINER_RUNTIME="{{ ctlabs_decepticon_runtime }}"
 export DECEPTICON_CHANNEL="{{ ctlabs_decepticon_channel }}"
+{% if ctlabs_decepticon_runtime != 'podman' %}
+export DECEPTICON_CONTAINER_RUNTIME="{{ ctlabs_decepticon_runtime }}"
+{% else %}
+if [ -z "${DOCKER_HOST:-}" ]; then
+  if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "${XDG_RUNTIME_DIR}/podman/podman.sock" ]; then
+    export DOCKER_HOST="unix://${XDG_RUNTIME_DIR}/podman/podman.sock"
+  elif [ -S "/run/podman/podman.sock" ]; then
+    export DOCKER_HOST="unix:///run/podman/podman.sock"
+  fi
+fi
+{% endif %}
 
 case ":$PATH:" in
   *:{{ ctlabs_decepticon.defaults.pkgs.decepticon.path | dirname }}:*) ;;
-  *) export PATH="$PATH:{{ ctlabs_decepticon.defaults.pkgs.decepticon.path | dirname }}" ;;
+  *) export PATH="{{ ctlabs_decepticon.defaults.pkgs.decepticon.path | dirname }}:$PATH" ;;
 esac

@@ -60,6 +60,11 @@ ctlabs_decepticon:
         file              : /etc/containers/registries.conf.d/99-decepticon.conf
         unqualified_search: ['docker.io']
         short_name_mode   : permissive
+      nodocker_file: /etc/containers/nodocker
+      docker_shim:
+        template: docker_podman_shim.sh.j2
+        file    : /usr/local/bin/docker
+        mode    : '0755'
       verified_files:
         - path: docker-compose.yml
           mode: '0644'
@@ -77,8 +82,6 @@ ctlabs_decepticon:
   os:
     - debian12
     - debian13
-    - ubuntu22
-    - ubuntu24
     - kali2025
     - kali2026
     - parrot6

@@ -16,20 +16,13 @@
 - name: ctlabs_decepticon.tasks.service.pull
   when: ctlabs_decepticon_pull_images | bool
   block:
-    - name: ctlabs_decepticon.tasks.service.pull.podman_compose.check
-      when: ctlabs_decepticon_runtime == 'podman'
-      command: podman compose --help
-      register: ctlabs_decepticon_podman_compose_check
-      changed_when: false
-      failed_when: false
-
     - name: ctlabs_decepticon.tasks.service.pull.cmd.set
       set_fact:
         ctlabs_decepticon_compose_cmd: >-
           {{
-            'podman compose'
-            if (ctlabs_decepticon_runtime == 'podman' and (ctlabs_decepticon_podman_compose_check.rc | default(1)) == 0)
-            else ('podman-compose' if ctlabs_decepticon_runtime == 'podman' else ctlabs_decepticon_runtime ~ ' compose')
+            ctlabs_decepticon.defaults.config.docker_shim.file ~ ' compose'
+            if ctlabs_decepticon_runtime == 'podman'
+            else ctlabs_decepticon_runtime ~ ' compose'
           }}
 
     - name: ctlabs_decepticon.tasks.service.pull.env.stat
@@ -55,9 +48,8 @@
               pull
             chdir: "{{ ctlabs_decepticon_home }}"
           environment:
-            DECEPTICON_VERSION          : "{{ versions.decepticon }}"
-            DECEPTICON_HOME             : "{{ ctlabs_decepticon_home }}"
-            DECEPTICON_CONTAINER_RUNTIME: "{{ ctlabs_decepticon_runtime }}"
+            DECEPTICON_VERSION: "{{ versions.decepticon }}"
+            DECEPTICON_HOME   : "{{ ctlabs_decepticon_home }}"
           changed_when: true
       always:
         - name: ctlabs_decepticon.tasks.service.pull.env.cleanup

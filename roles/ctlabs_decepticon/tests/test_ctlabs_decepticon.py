@@ -33,6 +33,7 @@ def test_files_exist(role_dir):
         "tasks/service.yml",
         "templates/facts.json.j2",
         "templates/profile_decepticon.sh.j2",
+        "templates/docker_podman_shim.sh.j2",
         "templates/registries.conf.j2",
         "templates/env.j2",
     ]
@@ -130,10 +131,33 @@ def test_profile_template(role_dir):
         ctlabs_decepticon_runtime="podman",
         ctlabs_decepticon_channel="latest",
     )
+    assert "export COLORTERM=truecolor" in rendered
+    assert "export TERM=xterm-256color" in rendered
     assert 'export DECEPTICON_HOME="/opt/decepticon"' in rendered
-    assert 'export DECEPTICON_CONTAINER_RUNTIME="podman"' in rendered
     assert 'export DECEPTICON_CHANNEL="latest"' in rendered
+    assert "DECEPTICON_CONTAINER_RUNTIME" not in rendered
+    assert "/run/podman/podman.sock" in rendered
     assert "/usr/local/bin" in rendered
+
+    rendered_docker = tpl.render(
+        ctlabs_decepticon=data["ctlabs_decepticon"],
+        ctlabs_decepticon_home="/opt/decepticon",
+        ctlabs_decepticon_runtime="docker",
+        ctlabs_decepticon_channel="latest",
+    )
+    assert 'export DECEPTICON_CONTAINER_RUNTIME="docker"' in rendered_docker
+
+
+def test_docker_podman_shim_template(role_dir):
+    with open(os.path.join(role_dir, "defaults", "main.yml")) as f:
+        data = yaml.safe_load(f)
+
+    tpl = _jinja_env().get_template("docker_podman_shim.sh.j2")
+    rendered = tpl.render(ctlabs_decepticon=data["ctlabs_decepticon"])
+    assert "exec /usr/local/bin/docker-compose" in rendered
+    assert "{{.ServerVersion}}" in rendered
+    assert "{{.Version.Version}}" in rendered
+    assert "exec /usr/bin/podman" in rendered
 
 
 def test_registries_template(role_dir):
